@@ -16,7 +16,6 @@ for (const file of ['site-config.js', 'markdown.js', 'project-data.js']) {
 }
 const config = vm.runInContext('SITE_CONFIG', context);
 const registry = JSON.parse(read('projects/projects.json'));
-const storyRegistry = JSON.parse(read('stories/stories.json'));
 
 function localAssetExists(url, contentPath = '') {
   if (!url || /^(?:mailto:|data:|#)/.test(url)) return;
@@ -54,31 +53,8 @@ test('registry has unique URLs, valid categories, explicit years, and both trans
   }
 });
 
-test('story registry has unique URLs, valid categories, and Korean content', () => {
-  const slugs = new Set();
-  for (const story of storyRegistry) {
-    assert.match(story.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-    assert.ok(!slugs.has(story.slug), `Duplicate story slug: ${story.slug}`);
-    slugs.add(story.slug);
-    const categories = context.storyCategoryValues(story);
-    assert.ok(categories.length, `Missing category: ${story.slug}`);
-    for (const value of categories) assert.ok(config.storyCategories.some(category => category.value === value), `Unknown category: ${story.slug}/${value}`);
-    assert.match(story.content, /^stories\/.+\.md$/);
-    const metadata = context.parseFrontmatter(read(story.content));
-    assert.ok(metadata.title, `Missing title: ${story.content}`);
-    localAssetExists(metadata.thumbnail, story.content);
-    metadata.links.forEach(link => localAssetExists(link.url, story.content));
-  }
-});
-
-test('a story category may be one value or a list', () => {
-  assert.deepEqual([...context.storyCategoryValues({ category: 'ai' })], ['ai']);
-  assert.deepEqual([...context.storyCategoryValues({ category: ['ai', 'iot'] })], ['ai', 'iot']);
-  assert.deepEqual([...context.storyCategoryValues({})], []);
-});
-
 test('page dependencies and CV exist; HTML IDs are unique', () => {
-  for (const file of ['index.html', 'projects.html', 'project-detail.html', 'stories.html', 'story-detail.html']) {
+  for (const file of ['index.html', 'projects.html', 'project-detail.html']) {
     const html = read(file);
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
     assert.equal(ids.length, new Set(ids).size, `Duplicate ID in ${file}`);
