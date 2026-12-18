@@ -66,6 +66,14 @@ python3 -m http.server 5173 --bind 127.0.0.1
 
 사진 크기·둥근 모서리는 `home.css`의 `.profile-photo`에서 바꿉니다. 이름을 변경하면 `language.js`의 홈 탭 제목 및 사진 설명, `project-detail.js`의 상세 탭 제목에 붙는 이름도 확인하세요.
 
+### 사진 AR (휴대폰·태블릿)
+
+이스터 에그입니다. AR을 지원하는 휴대폰·태블릿에서 프로필 사진을 누르면 자판기와 설산 3D 장면이 카메라 화면에 나타납니다. 사진에는 아무 표시도 없습니다. Android는 Scene Viewer(`assets/models/vending-snow.glb`), iPhone·iPad는 AR Quick Look(`assets/models/vending-snow.usdz`)으로 열립니다. 컴퓨터에서는 아무 동작도 하지 않고 관련 파일도 받지 않습니다.
+
+- 3D 장면의 모양·색은 `tools/make-ar-scene.py`에서 바꾼 뒤 `python3 tools/make-ar-scene.py`를 실행하면 두 파일이 함께 다시 만들어집니다.
+- 탭 동작은 `script.js`의 `initProfileAR`, 사진 버튼 스타일은 `home.css`의 `.profile-ar-trigger`에 있습니다.
+- Android의 Scene Viewer는 공개 주소에서 모델을 내려받으므로 `localhost`가 아닌 배포된 사이트에서 확인하세요.
+
 ### 이메일과 소셜 링크
 
 `index.html`의 `class="home-contact"`에서 이메일 주소와 화면에 보이는 문구를 바꿉니다. 아래 두 부분을 함께 수정하세요.
@@ -122,7 +130,7 @@ cv: "assets/pdf/dongwoo-kang-cv.pdf",
 { key: "blog", label: "Blog", href: "https://example.com" },
 ```
 
-추가할 때는 배열에 항목을 넣고, 제거할 때는 그 항목을 삭제합니다. `home`, `works`, `cv` 키는 현재 페이지 표시와 CV 연결에 사용되므로 기존 항목의 키는 유지하세요. 새로운 일반 링크는 같은 탭에서 열립니다. 메뉴 디자인은 `site-header.css`, 메뉴 생성·열기·닫기는 `shared.js`에 있습니다.
+추가할 때는 배열에 항목을 넣고, 제거할 때는 그 항목을 삭제합니다. `home`, `works`, `cv` 키는 현재 페이지 표시와 CV 연결에 사용되므로 기존 항목의 키는 유지하세요. 새로운 일반 링크는 같은 탭에서 열립니다. 메뉴 디자인은 `site-header.css`, 메뉴 생성·열기·닫기는 `shared.js`에 있습니다. 메뉴는 아이콘으로 표시되며, 항목별 아이콘은 `shared.js`의 `NAV_ICONS`에서 `key` 이름으로 찾습니다. 아이콘이 없는 새 항목은 기본 링크 아이콘으로 표시되고, 마우스를 올리면 `label`이 표시됩니다.
 
 ## 6. 기존 프로젝트 수정하기
 
@@ -376,7 +384,7 @@ node --test tests/site.test.cjs
 | `shared.js`          | 공통 헤더 생성과 메뉴 접근성 처리              |
 | `markdown.js`        | 본문을 HTML로 변환, 이미지 경로 처리          |
 | `project-data.js`    | JSON과 번역 Markdown을 읽어 프로젝트 정보 구성 |
-| `script.js`          | 홈 자기소개 로딩, 수상·자격증 탭 전환           |
+| `script.js`          | 홈 자기소개 로딩, 수상·자격증 탭 전환, 사진 AR   |
 | `projects-page.js`   | 카드 목록 생성과 필터                     |
 | `project-detail.js`  | 상세 페이지 제목·링크·본문 조립               |
 | `project-gallery.js` | 이미지 전환, 방향키, 스와이프                |

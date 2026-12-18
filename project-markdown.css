@@ -1,17 +1,17 @@
 /* Paragraphs, links, figures, tables, code, and math inside project content. */
 .project-detail-row-body p, .project-detail-summary p { margin: 0; }
-.project-detail-row-body p + p { margin-top: 0.45rem; }
-.project-detail-summary p + p { margin-top: 0.5rem; }
-/* Lists and callouts keep one blank line (the body's 1.6 line-height) above and below. */
+/* Paragraphs, lists, and callouts are one blank line (the body's 1.45 line-height) apart. */
+.project-detail-row-body p + p,
+.project-detail-summary p + p { margin-top: 1.45em; }
 .project-detail-row-body :is(ul, ol, .project-md-callout),
-.project-detail-summary :is(ul, ol, .project-md-callout) { margin: 1.6em 0; }
+.project-detail-summary :is(ul, ol, .project-md-callout) { margin: 1.45em 0; }
 .project-detail-row-body :is(ul, ol, .project-md-callout):first-child,
 .project-detail-summary :is(ul, ol, .project-md-callout):first-child { margin-top: 0; }
 .project-detail-row-body :is(ul, ol, .project-md-callout):last-child,
 .project-detail-summary :is(ul, ol, .project-md-callout):last-child { margin-bottom: 0; }
 .project-detail-row-body ul, .project-detail-summary ul { padding-left: 1.15rem; }
 .project-detail-row-body ol, .project-detail-summary ol { padding-left: 1.5rem; }
-.project-md-spacer { height: 1.6em; }
+.project-md-spacer { height: 1.45em; }
 /* Callout (> text): same yellow and dark text on both themes, so links, highlights, and the
    selection color are reset here to stay readable against the yellow. */
 .project-md-callout {
@@ -28,19 +28,17 @@
 /* ── Inline markdown formatting ── */
 .project-detail-row-body a,
 .project-detail-summary a {
-  color: var(--link);
-  text-decoration: none;
-  transition: color 180ms ease;
+  color: inherit;
+  text-decoration: underline from-font;
+  text-underline-position: from-font;
+  transition: opacity 100ms ease;
 }
-
-.project-detail-row-body a::after,
-.project-detail-summary a::after { content: "↗"; }
 
 .project-detail-row-body a:hover,
 .project-detail-row-body a:focus-visible,
 .project-detail-summary a:hover,
 .project-detail-summary a:focus-visible {
-  opacity: 0.75;
+  opacity: 0.6;
 }
 
 .project-detail-row-body mark,
@@ -54,9 +52,20 @@
 
 /* ── Embedded images ── */
 .project-md-figure {
-  margin: 1rem 0;
+  margin: 36px 0;
   max-width: 100%;
   overflow: hidden;
+}
+.project-md-figure:first-child { margin-top: 0; }
+.project-md-figure:last-child { margin-bottom: 0; }
+
+/* Full-width images and videos break out of the reading column to the article's wide width
+   (--article-wide, set in project-page.css). Images with {width=…} stay in the column. */
+.detail-page .project-md-figure:not(:has(> .project-md-img[style])),
+.detail-page .project-md-iframe-wrap {
+  width: var(--article-wide);
+  max-width: none;
+  margin-inline: calc((100% - var(--article-wide)) / 2);
 }
 
 .project-md-img {
@@ -65,8 +74,6 @@
   max-width: 100%;
   height: auto;
   margin: 0 auto;
-  border-radius: 6px;
-  border: 1px solid rgba(10, 47, 31, 0.08);
 }
 
 /* Body images fade in as each one finishes loading (project-detail.js adds .is-loaded). */
@@ -74,12 +81,19 @@
 .detail-page .project-md-img.is-loaded { opacity: 1; }
 
 .project-md-caption {
-  margin-top: 8px;
-  color: var(--text-sub);
-  font-size: 13px;
-  line-height: 1.5;
+  margin-top: 4px;
+  color: #000;
+  opacity: 0.4;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.45;
   text-align: center;
   word-break: keep-all;
+}
+@media (max-width: 700px) {
+  .project-md-figure { margin: 32px 0; }
+  .project-md-caption { font-size: 13px; }
 }
 
 
@@ -125,9 +139,9 @@
 .project-md-iframe-wrap {
   position: relative;
   width: 100%;
-  padding-top: 56.25%; /* 16:9 */
-  margin: 0.8rem 0;
-  border-radius: 10px;
+  aspect-ratio: 16 / 9;
+  margin: 36px 0;
+  border-radius: 0;
   overflow: hidden;
   background: #000;
 }

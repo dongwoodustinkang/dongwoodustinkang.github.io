@@ -18,7 +18,8 @@ document.querySelectorAll('[data-en]').forEach(el => {
 });
 function initLanguageButtons() {
   document.querySelectorAll('[data-language]').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.language === siteLanguage));
+    const current = String(button.dataset.language === siteLanguage);
+    button.setAttribute(button.getAttribute('role') === 'menuitemradio' ? 'aria-checked' : 'aria-pressed', current);
     button.addEventListener('click', () => {
       const next = button.dataset.language;
       if (next === siteLanguage) return;

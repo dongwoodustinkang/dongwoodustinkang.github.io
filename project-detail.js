@@ -1,6 +1,7 @@
 // Render a single project. Media, Markdown, and navigation live in separate files.
 const titleEl = document.getElementById("project-detail-title");
 const subtitleEl = document.getElementById("project-detail-subtitle");
+const metaEl = document.getElementById("project-detail-meta");
 const actionsEl = document.getElementById("project-detail-actions");
 const heroEl = document.getElementById("project-detail-hero");
 const summaryEl = document.getElementById("project-detail-summary");
@@ -31,6 +32,24 @@ function fadeInBodyImages() {
       image.addEventListener("error", show, { once: true });
     }
   });
+}
+
+// "2025 | Organization" line under the subtitle, like an article's date and author.
+function renderProjectMeta(project) {
+  const parts = [project.year, projectOrganization(project) || project.author].filter(Boolean);
+  metaEl.replaceChildren();
+  parts.forEach((text, index) => {
+    if (index) {
+      const divider = document.createElement("span");
+      divider.className = "project-detail-meta-divider";
+      divider.setAttribute("aria-hidden", "true");
+      metaEl.appendChild(divider);
+    }
+    const item = document.createElement("span");
+    item.textContent = text;
+    metaEl.appendChild(item);
+  });
+  metaEl.hidden = parts.length === 0;
 }
 
 function renderProjectActions(links) {
@@ -87,6 +106,7 @@ async function loadProject() {
     subtitleEl.textContent = project.subtitle;
     subtitleEl.hidden = !project.subtitle;
     document.title = `${project.title} | Dongwoo Kang`;
+    renderProjectMeta(project);
     renderProjectActions(project.links);
     renderProjectSections(project);
     buildHeroSlider(heroEl, project.images, project.title);

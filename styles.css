@@ -22,9 +22,9 @@ body {
   background: var(--bg);
   color: var(--text-main);
   font-family: var(--body-font);
-  font-weight: 200;
+  font-weight: 400;
 }
-h1, h2, h3, h4, h5, h6 { font-family: var(--header-font); font-weight: 300; }
+h1, h2, h3, h4, h5, h6 { font-family: var(--header-font); font-weight: 500; }
 b, strong { font-family: var(--header-font); font-weight: 700; }
 main { position: relative; z-index: 1; margin: 0 auto; }
 [hidden] { display: none !important; }

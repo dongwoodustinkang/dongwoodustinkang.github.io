@@ -17,6 +17,20 @@ window.addEventListener('load', () => {
 // Home credential tabs: arrow keys wrap; Home and End jump to the edges.
 const credentialTabs = [...document.querySelectorAll('.credential-tab')];
 
+const credentialTabList = document.querySelector('.credential-tabs');
+const credentialIndicator = document.createElement('span');
+credentialIndicator.className = 'credential-tabs-indicator';
+credentialIndicator.setAttribute('aria-hidden', 'true');
+credentialTabList?.prepend(credentialIndicator);
+
+// Slide the glass pill under the selected tab (and keep that tab in view if the track scrolls).
+function moveCredentialIndicator() {
+  const selected = credentialTabs.find(tab => tab.getAttribute('aria-selected') === 'true');
+  if (!selected) return;
+  credentialIndicator.style.width = `${selected.offsetWidth}px`;
+  credentialIndicator.style.transform = `translateX(${selected.offsetLeft}px)`;
+}
+
 function selectCredentialTab(selectedTab) {
   credentialTabs.forEach(tab => {
     const selected = tab === selectedTab;
@@ -24,6 +38,16 @@ function selectCredentialTab(selectedTab) {
     tab.tabIndex = selected ? 0 : -1;
     document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
   });
+  moveCredentialIndicator();
+  selectedTab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+}
+
+if (credentialTabList) {
+  moveCredentialIndicator();
+  // Re-measure when fonts or the viewport change the tab widths; animate only after the first placement.
+  new ResizeObserver(moveCredentialIndicator).observe(credentialTabList);
+  document.fonts?.ready.then(moveCredentialIndicator);
+  requestAnimationFrame(() => requestAnimationFrame(() => credentialTabList.classList.add('is-animated')));
 }
 
 credentialTabs.forEach((tab, index) => {
@@ -40,3 +64,58 @@ credentialTabs.forEach((tab, index) => {
     credentialTabs[next].focus();
   });
 });
+
+// Home profile photo → AR easter egg (phones and tablets only; nothing on the photo hints at it).
+// Tapping the photo opens the vending
+// machine + snowy mountain scene in the phone's AR viewer: Scene Viewer (Android), AR Quick
+// Look (iPhone/iPad, from the .usdz), or WebXR. Desktop never loads any of this.
+// The 3D files are made by tools/make-ar-scene.py.
+const AR_VIEWER_SCRIPT = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js';
+
+function initProfileAR() {
+  const photo = document.querySelector('.homepage .profile-photo');
+  if (!photo || !window.matchMedia('(pointer: coarse)').matches) return;
+
+  const script = document.createElement('script');
+  script.type = 'module';
+  script.src = AR_VIEWER_SCRIPT;
+  script.crossOrigin = 'anonymous';
+  document.head.appendChild(script);
+
+  // Kept invisible until an AR session actually starts (WebXR draws inside this element).
+  const viewer = document.createElement('model-viewer');
+  viewer.className = 'profile-ar-viewer';
+  viewer.setAttribute('src', 'assets/models/vending-snow.glb');
+  viewer.setAttribute('ios-src', 'assets/models/vending-snow.usdz');
+  viewer.setAttribute('ar', '');
+  viewer.setAttribute('ar-modes', 'scene-viewer quick-look webxr');
+  viewer.setAttribute('ar-placement', 'floor');
+  viewer.setAttribute('ar-scale', 'auto');
+  viewer.setAttribute('loading', 'eager');
+  viewer.setAttribute('alt', siteText('눈 덮인 산 앞의 자판기 3D 모델', 'A vending machine in front of snowy mountains'));
+  viewer.setAttribute('aria-hidden', 'true');
+  viewer.addEventListener('ar-status', event => {
+    viewer.classList.toggle('is-presenting', event.detail.status === 'session-started');
+  });
+  document.body.appendChild(viewer);
+
+  // Wrap the photo in a button only once the device can really open AR. No visible badge:
+  // it looks the same as before, and only screen readers announce it as a button.
+  function enableTrigger() {
+    if (!viewer.canActivateAR || photo.closest('.profile-ar-trigger')) return;
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'profile-ar-trigger';
+    trigger.setAttribute('aria-label', siteText('AR로 자판기와 설산 보기', 'View the vending machine and snowy mountains in AR'));
+    photo.replaceWith(trigger);
+    trigger.append(photo);
+    trigger.addEventListener('click', () => viewer.activateAR());
+  }
+  customElements.whenDefined('model-viewer').then(() => {
+    enableTrigger();
+    viewer.addEventListener('load', enableTrigger);
+  });
+}
+
+if (document.readyState === 'complete') initProfileAR();
+else window.addEventListener('load', initProfileAR, { once: true });

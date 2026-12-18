@@ -1,3 +1,13 @@
+// Line icons for the header menu, keyed by SITE_CONFIG.navigation[].key; new keys use `link`.
+const NAV_ICON_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
+const NAV_ICONS = {
+  menu: `<svg ${NAV_ICON_ATTRS}><path d="M4 7h16M4 12h16M4 17h16"/></svg>`,
+  home: `<svg ${NAV_ICON_ATTRS}><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>`,
+  works: `<svg ${NAV_ICON_ATTRS}><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M3 12.5h18"/><path d="M10.5 11.5v2h3v-2"/></svg>`,
+  cv: `<svg ${NAV_ICON_ATTRS}><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><rect x="9" y="2.75" width="6" height="3.5" rx="1"/><path d="M9 10.5h6M12 8.5v4M9 16h6"/></svg>`,
+  link: `<svg ${NAV_ICON_ATTRS}><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>`,
+};
+
 // All pages use this header and menu; no duplicated navigation HTML.
 function initSiteNavigation() {
   const mount = document.getElementById("site-navigation");
@@ -12,25 +22,40 @@ function initSiteNavigation() {
           <img src="assets/icons/logo.webp" alt="" />
         </a>
         <div class="header-actions">
-          <div class="language-switch" role="group" aria-label="Language">
-            <button type="button" data-language="ko" aria-label="한국어">KR</button>
-            <button type="button" data-language="en" aria-label="English">EN</button>
+          <div class="language-picker">
+            <button id="language-chip" class="language-chip" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu" aria-label="${siteText('언어 선택: 한국어', 'Language: English')}">
+              <span>${siteText('KR', 'EN')}</span>
+              <span class="language-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="language-dropdown">
+              <ul id="language-menu" class="language-menu" role="menu" aria-label="Language">
+                <li role="none"><button type="button" role="menuitemradio" data-language="ko" lang="ko" tabindex="-1"><span class="language-code">KR</span><span class="language-name">한국어</span></button></li>
+                <li role="none"><button type="button" role="menuitemradio" data-language="en" lang="en" tabindex="-1"><span class="language-code">EN</span><span class="language-name">English</span></button></li>
+              </ul>
+            </div>
           </div>
-          <button id="menu-toggle" class="menu-toggle" type="button" aria-label="${siteText('메뉴 열기', 'Open menu')}" aria-expanded="false" aria-controls="mobile-overlay">
-            <img src="assets/icons/burgur_menu.svg" alt="" />
-          </button>
+          <div class="nav-pill-slot">
+            <div class="nav-pill">
+              <button id="menu-toggle" class="nav-pill-toggle" type="button" aria-label="${siteText('메뉴 열기', 'Open menu')}" aria-expanded="false" aria-controls="site-menu">
+                ${NAV_ICONS.menu}
+              </button>
+              <nav id="site-menu" class="nav-pill-menu" aria-label="${siteText('주 메뉴', 'Main navigation')}" inert>
+                <div class="nav-pill-links"></div>
+              </nav>
+            </div>
+          </div>
         </div>
       </div>
-    </header>
-    <div id="mobile-overlay" class="mobile-overlay" aria-hidden="true" inert>
-      <nav class="mobile-menu" aria-label="${siteText('주 메뉴', 'Main navigation')}"></nav>
-    </div>`;
-  const menu = mount.querySelector(".mobile-menu");
-  SITE_CONFIG.navigation.forEach(item => {
+    </header>`;
+  const menu = mount.querySelector(".nav-pill-links");
+  SITE_CONFIG.navigation.forEach((item, index) => {
     const link = document.createElement("a");
-    link.className = "mobile-tab-button";
+    link.className = "nav-pill-link";
     link.href = item.key === "cv" ? SITE_CONFIG.cv : item.href;
-    link.textContent = item.label;
+    link.style.setProperty("--item-index", index);
+    link.innerHTML = `${NAV_ICONS[item.key] || NAV_ICONS.link}<span class="nav-pill-tip" aria-hidden="true"></span>`;
+    link.querySelector(".nav-pill-tip").textContent = item.label;
+    link.setAttribute("aria-label", item.label);
     if (item.key === activePage) link.setAttribute("aria-current", "page");
     if (item.key === "cv") {
       link.target = "_blank";
@@ -41,37 +66,96 @@ function initSiteNavigation() {
   });
   document.querySelectorAll("[data-cv-link]").forEach(link => { link.href = SITE_CONFIG.cv; });
   initLanguageButtons();
+  initLanguagePicker(mount.querySelector(".language-picker"));
 
+  const pill = mount.querySelector(".nav-pill");
   const toggle = mount.querySelector("#menu-toggle");
-  const toggleIcon = toggle.querySelector("img");
-  const overlay = mount.querySelector("#mobile-overlay");
-  const background = document.querySelectorAll("main, .site-footer, .skip-link");
-  function setMenuOpen(open) {
-    if (!open && overlay.classList.contains("open")) toggle.focus();
-    overlay.inert = !open;
-    overlay.classList.toggle("open", open);
-    overlay.setAttribute("aria-hidden", String(!open));
-    toggleIcon.src = open ? "assets/icons/close_menu.svg" : "assets/icons/burgur_menu.svg";
+  const nav = mount.querySelector("#site-menu");
+  function setMenuOpen(open, focusToggle = false) {
+    pill.classList.toggle("is-open", open);
+    nav.inert = !open;
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? siteText("메뉴 닫기", "Close menu") : siteText("메뉴 열기", "Open menu"));
-    document.body.classList.toggle("menu-open", open);
-    background.forEach(element => { element.inert = open; });
-    if (open) menu.querySelector("a")?.focus();
+    if (focusToggle) toggle.focus();
   }
-  toggle.addEventListener("click", () => setMenuOpen(!overlay.classList.contains("open")));
+  toggle.addEventListener("click", () => setMenuOpen(!pill.classList.contains("is-open")));
   mount.querySelector("#header-home").addEventListener("click", () => setMenuOpen(false));
-  overlay.addEventListener("click", event => {
-    if (event.target === overlay || event.target.closest("a")) setMenuOpen(false);
+  nav.addEventListener("click", event => { if (event.target.closest("a")) setMenuOpen(false); });
+  document.addEventListener("click", event => {
+    if (!pill.contains(event.target)) setMenuOpen(false);
   });
-  window.addEventListener("keydown", event => {
-    if (!overlay.classList.contains("open")) return;
-    if (event.key === "Escape") setMenuOpen(false);
-    if (event.key !== "Tab") return;
-    const controls = [...mount.querySelectorAll("a, button")].filter(element => element.getClientRects().length);
-    const index = controls.indexOf(document.activeElement);
-    event.preventDefault();
-    controls[(index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length].focus();
+  pill.addEventListener("keydown", event => {
+    if (event.key === "Escape" && pill.classList.contains("is-open")) {
+      event.preventDefault();
+      setMenuOpen(false, true);
+    }
+  });
+  // Close when keyboard focus leaves the menu.
+  pill.addEventListener("focusout", event => {
+    if (event.relatedTarget && !pill.contains(event.relatedTarget)) setMenuOpen(false);
   });
 }
 
+// KR/EN dropdown: the chip opens a menu; outside click or Escape closes it, arrow keys move.
+function initLanguagePicker(picker) {
+  const chip = picker.querySelector(".language-chip");
+  const items = [...picker.querySelectorAll("[role=menuitemradio]")];
+  function setOpen(open, focusChip = false) {
+    picker.classList.toggle("is-open", open);
+    chip.setAttribute("aria-expanded", String(open));
+    items.forEach(item => { item.tabIndex = open ? 0 : -1; });
+    if (open) (items.find(item => item.getAttribute("aria-checked") === "true") || items[0]).focus();
+    else if (focusChip) chip.focus();
+  }
+  chip.addEventListener("click", () => setOpen(!picker.classList.contains("is-open")));
+  chip.addEventListener("keydown", event => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setOpen(true); }
+  });
+  picker.addEventListener("keydown", event => {
+    if (!picker.classList.contains("is-open")) return;
+    if (event.key === "Escape") { event.preventDefault(); setOpen(false, true); return; }
+    const index = items.indexOf(document.activeElement);
+    if (index < 0) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      items[(index + step + items.length) % items.length].focus();
+    } else if (event.key === "Tab") setOpen(false);
+  });
+  document.addEventListener("click", event => {
+    if (!picker.contains(event.target)) setOpen(false);
+  });
+}
+
+// Project detail pages: the header slides away while scrolling down and returns on scroll up.
+// It stays visible near the top, while a header menu is open, and while it holds keyboard focus.
+function initAutoHideHeader(header) {
+  const revealZone = 120;   // always shown above this scroll position (px)
+  const tolerance = 6;      // ignore tiny scroll jitter (px)
+  let lastY = window.scrollY;
+  let framePending = false;
+  const menuOpen = () => header.querySelector(".nav-pill.is-open, .language-picker.is-open");
+  function setHidden(hidden) { header.classList.toggle("is-hidden", hidden); }
+  function update() {
+    framePending = false;
+    const y = Math.max(window.scrollY, 0);
+    const delta = y - lastY;
+    if (y <= revealZone || menuOpen() || header.contains(document.activeElement)) setHidden(false);
+    else if (delta > tolerance) setHidden(true);
+    else if (delta < -tolerance) setHidden(false);
+    else return; // keep lastY until the movement passes the tolerance
+    lastY = y;
+  }
+  window.addEventListener("scroll", () => {
+    if (framePending) return;
+    framePending = true;
+    requestAnimationFrame(update);
+  }, { passive: true });
+  header.addEventListener("focusin", () => setHidden(false));
+}
+
 initSiteNavigation();
+if (document.body.classList.contains("detail-page")) {
+  const header = document.querySelector(".site-header");
+  if (header) initAutoHideHeader(header);
+}

@@ -1,4 +1,4 @@
-/* Header, language switch, and full-screen navigation. Phone breakpoint: 540px. */
+/* Header, language dropdown, and the unfolding icon menu. Phone breakpoint: 540px. */
 .site-header {
   position: fixed;
   z-index: 50;
@@ -11,64 +11,252 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   pointer-events: none;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* Slid out of view on scroll down (project detail pages; see initAutoHideHeader in shared.js). */
+.site-header.is-hidden { transform: translateY(calc(-100% - 16px)); }
+.site-header.is-hidden * { pointer-events: none !important; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .header-actions { display: flex; align-items: center; gap: 20px; }
-.header-home,
-.menu-toggle {
+.header-home {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
+  overflow: hidden;
   border: 0;
   border-radius: 3px;
-  background: rgb(255 255 255 / 45%);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
-  color: #222;
-  font-family: inherit;
   text-decoration: none;
   pointer-events: auto;
 }
-.header-home { overflow: hidden; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .header-home img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.menu-toggle { padding: 0; margin: 0; border: 0; cursor: pointer; }
-.menu-toggle img { display: block; width: 28px; height: 28px; }
-.mobile-overlay { position: fixed; z-index: 30; inset: 8px; background: #fff; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 220ms ease, visibility 220ms ease; }
-.mobile-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
-body.menu-open { overflow: hidden; }
-.mobile-tab-button { position: relative; display: inline-flex; color: var(--text-main); text-decoration: none; font-weight: 300; opacity: 0.6; transition: opacity 200ms ease; letter-spacing: -0.03em; text-transform: none; font-size: 36px; font-family: var(--header-font); }
-.mobile-tab-button:hover, .mobile-tab-button:focus-visible, .mobile-tab-button[aria-current="page"] { opacity: 1; }
-.mobile-tab-button[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 1px; background: currentColor; }
-.mobile-menu { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; padding: 80px 20px 32px; gap: 32px; }
-.language-switch {
+
+/* Menu: a round glass button that unfolds downward into a pill of icon links.
+   The slot keeps a fixed 48px footprint so the header row never shifts; the pill
+   is positioned over the page, and only its glass layer (.nav-pill::before) grows. */
+.nav-pill-slot { position: relative; width: 48px; height: 48px; }
+.nav-pill {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 48px;
+  pointer-events: none;
+}
+.nav-pill.is-open { pointer-events: auto; }
+.nav-pill::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 40px at 30% 0%, rgb(255 255 255 / 50%), rgb(255 255 255 / 0%) 70%),
+    linear-gradient(160deg, rgb(255 255 255 / 72%) 0%, rgb(255 255 255 / 46%) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    0 10px 30px rgb(0 0 0 / 12%),
+    0 2px 6px rgb(0 0 0 / 6%),
+    inset 0 1px 0 rgb(255 255 255 / 85%),
+    inset 0 -1px 1px rgb(255 255 255 / 30%);
+  transition: height 440ms cubic-bezier(0.32, 0.72, 0, 1) 40ms;
+}
+.nav-pill.is-open::before { height: 100%; transition-delay: 0ms; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-pill::before { background: rgb(255 255 255 / 94%); }
+}
+.nav-pill-toggle {
   display: flex;
   align-items: center;
-  padding: 0 4px;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #111;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 100ms ease;
+}
+.nav-pill-toggle:hover { opacity: 0.6; }
+.nav-pill-toggle svg { width: 24px; height: 24px; }
+.nav-pill-menu { width: 100%; }
+.nav-pill-links { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 0 6px; }
+.nav-pill-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #111;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(-14px) scale(0.6);
+  transition:
+    opacity 160ms ease,
+    transform 220ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.nav-pill.is-open .nav-pill-link {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 260ms ease calc(90ms + var(--item-index, 0) * 50ms),
+    transform 420ms cubic-bezier(0.34, 1.4, 0.64, 1) calc(90ms + var(--item-index, 0) * 50ms),
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.nav-pill-link svg { width: 24px; height: 24px; }
+.nav-pill-link[aria-current="page"] { background: rgb(0 0 0 / 6%); }
+.nav-pill-link:hover,
+.site-header .nav-pill-link:focus-visible {
+  outline: none;
+  background: rgb(255 255 255 / 55%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 75%), 0 1px 4px rgb(0 0 0 / 8%);
+}
+.site-header .nav-pill-link:focus-visible { box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 22%), 0 1px 4px rgb(0 0 0 / 8%); }
+/* Label shown to the left of an icon on hover or keyboard focus. */
+.nav-pill-tip {
+  position: absolute;
+  right: calc(100% + 14px);
+  top: 50%;
+  padding: 6px 12px;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 70%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 10%);
+  color: #111;
+  font: 500 14px/1.2 var(--header-font);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  transition: opacity 140ms ease, transform 140ms ease;
+  pointer-events: none;
+}
+.nav-pill-link:hover .nav-pill-tip,
+.nav-pill-link:focus-visible .nav-pill-tip { opacity: 1; transform: translate(0, -50%); }
+@media (hover: none) { .nav-pill-tip { display: none; } }
+/* KR/EN dropdown: a chip with a chevron that opens a small rounded menu. */
+.language-picker { position: relative; display: inline-block; pointer-events: auto; }
+.language-chip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 44px;
+  padding: 0 6px 0 12px;
   border: 0;
   border-radius: 3px;
   background: rgb(255 255 255 / 45%);
   -webkit-backdrop-filter: blur(12px) saturate(160%);
   backdrop-filter: blur(12px) saturate(160%);
-  pointer-events: auto;
-}
-.language-switch button {
-  min-width: 40px;
-  min-height: 44px;
-  padding: 8px;
-  border: 0;
-  background: transparent;
-  color: #777;
-  font: 300 14px/1 var(--header-font);
+  color: #000;
+  font: 500 15px/1.2 var(--header-font);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
   cursor: pointer;
+  transition: opacity 100ms ease;
 }
-.language-switch button[aria-pressed="true"] { color: var(--accent); font-weight: 300; }
-.language-switch button:hover { color: var(--accent); }
-.site-header :focus-visible,
-.mobile-overlay a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.language-chip:hover,
+.language-picker.is-open .language-chip { opacity: 0.6; }
+.language-chevron { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; transition: transform 160ms ease; }
+.language-chevron svg { width: 16px; height: 16px; }
+.language-picker.is-open .language-chevron { transform: rotate(180deg); }
+/* The fade lives on .language-menu itself: an ancestor with opacity < 1 would cut off its backdrop blur. */
+.language-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  padding-top: 8px;
+  visibility: hidden;
+  transition: visibility 0s linear 200ms;
+}
+.language-picker.is-open .language-dropdown { visibility: visible; transition: visibility 0s linear; }
+/* Liquid glass: translucent white, strong blur and saturation, a bright rim, and a soft specular highlight. */
+.language-menu {
+  position: relative;
+  min-width: 168px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgb(255 255 255 / 72%) 0%, rgb(255 255 255 / 46%) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 12%),
+    0 2px 6px rgb(0 0 0 / 6%),
+    inset 0 1px 0 rgb(255 255 255 / 85%),
+    inset 0 -1px 1px rgb(255 255 255 / 30%);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.97);
+  transform-origin: top right;
+  transition: opacity 200ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.language-menu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 70% at 15% 0%, rgb(255 255 255 / 55%), rgb(255 255 255 / 0%) 60%);
+  pointer-events: none;
+}
+.language-menu li { position: relative; z-index: 1; }
+.language-picker.is-open .language-menu { opacity: 1; transform: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .language-menu { background: rgb(255 255 255 / 94%); }
+}
+.language-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: #000;
+  font: 400 16px/1.2 var(--body-font);
+  letter-spacing: -0.01em;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+.language-menu button:hover,
+.language-menu button:focus-visible {
+  background: rgb(255 255 255 / 45%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 70%), 0 1px 4px rgb(0 0 0 / 6%);
+}
+/* Keyboard focus: a faint inner ring instead of the page-wide 2px outline (home.css would otherwise win). */
+.language-picker .language-menu button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 22%), 0 1px 4px rgb(0 0 0 / 6%);
+}
+.language-code { width: 26px; font-weight: 600; }
+.language-name { opacity: 0.6; }
+.language-menu button[aria-checked="true"] { font-weight: 600; }
+.language-menu button[aria-checked="true"] .language-name { opacity: 1; }
+.site-header :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 540px) {
   .site-header { padding: 14px; }
-  .language-switch { display: none; }
+  .language-picker { display: none; }
   .header-actions { gap: 0; }
 }
