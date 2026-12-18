@@ -33,6 +33,10 @@ test('registry has unique URLs, valid categories, explicit years, and both trans
     slugs.add(project.slug);
     assert.ok(config.categories.some(category => category.value === project.category));
     assert.match(project.year, /^\d{4}$/);
+    if (project.period) {
+      assert.match(project.period, /^\d{4}-\d{4}$/);
+      assert.ok(context.projectYears(project).includes(project.year), `year must fall inside period: ${project.slug}`);
+    }
     assert.match(project.content, /^projects\/.+\.md$/);
     for (const file of [project.content, project.content.replace(/\.md$/, '.en.md')]) {
       const markdown = read(file);
@@ -75,6 +79,42 @@ test('rendering preserves code, tables, math, links, and videos', () => {
   const source = '#### Heading\n**Bold** and [Paper](https://example.com)\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\n```swift\nlet value = "<tag>"\n```\n\n$$\nx^2\n$$\n<iframe src="https://www.youtube.com/embed/example"></iframe>';
   const html = context.markdownLinesToHtml(source.split('\n'));
   for (const expected of ['<h4', '<strong>Bold</strong>', 'href="https://example.com"', '<table', '<th>A</th>', '&lt;tag&gt;', 'language-swift', 'project-code-copy', 'project-math-block', 'project-md-iframe-wrap']) assert.ok(html.includes(expected), expected);
+});
+
+test('perf compare and step lines become a slider and a process diagram', () => {
+  const html = context.markdownLinesToHtml(['```perf', 'tab: A', 'compare: assets/a.png | assets/b.png | Raw | Clean', 'caption: **Raw** → **Clean**', 'tab: B', 'step: One | x', 'step: Two | y', '```']);
+  assert.ok(html.includes('class="perf-compare-before" src="assets/a.png"') && html.includes('<div class="perf-compare-after"><img src="assets/b.png"'));
+  assert.ok(html.includes('role="slider"') && html.includes('perf-caption') && html.includes('<strong>Raw</strong>'));
+  assert.equal((html.match(/class="perf-step"/g) || []).length, 2);
+});
+
+test('a showcase fence becomes a figure with a pill toggle', () => {
+  const html = context.markdownLinesToHtml(['```showcase', 'tab: One', 'image: assets/a.svg | Alt A', 'caption: Cap', 'text: Some **bold**', 'tab: Two', 'image: assets/b.svg | Alt B', '```']);
+  assert.equal((html.match(/class="showcase-tab"/g) || []).length, 2);
+  assert.ok(html.includes('src="assets/a.svg" alt="Alt A"') && html.includes('<figcaption>Cap</figcaption>') && html.includes('<strong>bold</strong>'));
+  assert.ok(/showcase-figure" id="[^"]+-1" aria-hidden="true"/.test(html));
+});
+
+test('a carousel fence becomes cards with video, image and demo media', () => {
+  const html = context.markdownLinesToHtml(['```carousel', 'item: Clip', 'video: assets/a.mp4 | assets/a.jpg', 'text: Some **bold**', 'item: Photo', 'image: assets/b.jpg | Alt B', 'item: Model', 'demo: assets/demos/c.html | Model C', '```']);
+  assert.equal((html.match(/class="media-card /g) || []).length, 3);
+  assert.ok(html.includes('<source src="assets/a.mp4" type="video/mp4" />') && html.includes('poster="assets/a.jpg"'));
+  assert.ok(html.includes('<img src="assets/b.jpg" alt="Alt B"') && html.includes('<iframe src="assets/demos/c.html" title="Model C"'));
+  assert.ok(html.includes('<strong>Clip.</strong> Some <strong>bold</strong>'));
+});
+
+test('table separator colons set column alignment', () => {
+  const html = context.markdownLinesToHtml(['| A | B | C |', '| --- | ---: | :---: |', '| x | 1 | y |']);
+  assert.ok(html.includes('<th>A</th>') && html.includes('<th class="is-right">B</th>') && html.includes('<td class="is-center">y</td>'));
+});
+
+test('a perf fence becomes a tabbed bar chart instead of a code block', () => {
+  const html = context.markdownLinesToHtml(['```perf', 'tab: A', 'title: T', 'bar: Four | 96.67 | best', 'bar: Goal | 80.00 | target', 'summary: up **+23.73%p**', 'tab: B', 'image: assets/x.png | alt', '```']);
+  assert.ok(!html.includes('project-code-block'));
+  assert.equal((html.match(/role="tab"/g) || []).length, 2);
+  assert.ok(html.includes('perf-bar is-best') && html.includes('--value: 96.67%') && html.includes('96.67%</span>'));
+  assert.ok(html.includes('perf-bar is-target') && html.includes('<strong>+23.73%p</strong>'));
+  assert.ok(html.includes('src="assets/x.png"') && /role="tabpanel"[^>]*hidden/.test(html));
 });
 
 test('body images between paragraphs become figures with optional captions', () => {

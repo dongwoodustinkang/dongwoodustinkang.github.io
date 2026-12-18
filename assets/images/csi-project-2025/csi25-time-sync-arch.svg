@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1a1a1a"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#eef0f3"/><line x1="0" y1="0" x2="0" y2="8" stroke="#c3c8d0" stroke-width="2.5"/></pattern></defs>
+<rect width="1200" height="560" fill="#fff"/>
+<rect x="14" y="16" width="270" height="528" rx="14" fill="#f8f9fb" stroke="#a3abb5" stroke-width="1.3" stroke-dasharray="6 5"/>
+<text x="34.0" y="50.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#5b636d" text-anchor="start" letter-spacing="1.5">STEP 1</text>
+<text x="34.0" y="80.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1a1a1a" text-anchor="start" >MQTT Ingest &amp; Cleaning</text>
+<rect x="318" y="16" width="270" height="528" rx="14" fill="#f8f9fb" stroke="#a3abb5" stroke-width="1.3" stroke-dasharray="6 5"/>
+<text x="338.0" y="50.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#5b636d" text-anchor="start" letter-spacing="1.5">STEP 2</text>
+<text x="338.0" y="80.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1a1a1a" text-anchor="start" >Time Alignment</text>
+<rect x="622" y="16" width="270" height="528" rx="14" fill="#f8f9fb" stroke="#a3abb5" stroke-width="1.3" stroke-dasharray="6 5"/>
+<text x="642.0" y="50.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#5b636d" text-anchor="start" letter-spacing="1.5">STEP 3</text>
+<text x="642.0" y="80.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1a1a1a" text-anchor="start" >Aligned CSI Processing</text>
+<rect x="926" y="16" width="270" height="528" rx="14" fill="#f8f9fb" stroke="#a3abb5" stroke-width="1.3" stroke-dasharray="6 5"/>
+<text x="946.0" y="50.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#5b636d" text-anchor="start" letter-spacing="1.5">STEP 4</text>
+<text x="946.0" y="80.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1a1a1a" text-anchor="start" >On-device Inference</text>
+<line x1="290" y1="280" x2="312" y2="280" stroke="#1a1a1a" stroke-width="2.2" marker-end="url(#ah)"/>
+<line x1="594" y1="280" x2="616" y2="280" stroke="#1a1a1a" stroke-width="2.2" marker-end="url(#ah)"/>
+<line x1="898" y1="280" x2="920" y2="280" stroke="#1a1a1a" stroke-width="2.2" marker-end="url(#ah)"/>
+<text x="34.0" y="170.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#D55E00" text-anchor="start" >ESP 0</text>
+<rect x="106" y="150" width="20" height="28" rx="3" fill="#F7D9C6" stroke="#D55E00" stroke-width="1.4"/>
+<rect x="133" y="150" width="20" height="28" rx="3" fill="#F7D9C6" stroke="#D55E00" stroke-width="1.4"/>
+<rect x="160" y="150" width="20" height="28" rx="3" fill="#F7D9C6" stroke="#D55E00" stroke-width="1.4"/>
+<rect x="187" y="150" width="20" height="28" rx="3" fill="#F7D9C6" stroke="#D55E00" stroke-width="1.4"/>
+<rect x="214" y="150" width="20" height="28" rx="3" fill="#F7D9C6" stroke="#D55E00" stroke-width="1.4"/>
+<rect x="241" y="150" width="20" height="28" rx="3" fill="#F7D9C6" stroke="#D55E00" stroke-width="1.4"/>
+<text x="34.0" y="242.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0072B2" text-anchor="start" >ESP 1</text>
+<rect x="140" y="222" width="20" height="28" rx="3" fill="#C7E1F2" stroke="#0072B2" stroke-width="1.4"/>
+<rect x="167" y="222" width="20" height="28" rx="3" fill="#C7E1F2" stroke="#0072B2" stroke-width="1.4"/>
+<rect x="194" y="222" width="20" height="28" rx="3" fill="#fff" stroke="#0072B2" stroke-width="1.4"/>
+<path d="M198 227 210 245M210 227 198 245" stroke="#B3261E" stroke-width="2.2" stroke-linecap="round"/>
+<rect x="221" y="222" width="20" height="28" rx="3" fill="#C7E1F2" stroke="#0072B2" stroke-width="1.4"/>
+<rect x="248" y="222" width="20" height="28" rx="3" fill="#C7E1F2" stroke="#0072B2" stroke-width="1.4"/>
+<text x="34.0" y="314.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#009E73" text-anchor="start" >ESP 2</text>
+<rect x="116" y="294" width="20" height="28" rx="3" fill="#C6EADF" stroke="#009E73" stroke-width="1.4"/>
+<rect x="143" y="294" width="20" height="28" rx="3" fill="#C6EADF" stroke="#009E73" stroke-width="1.4"/>
+<rect x="170" y="294" width="20" height="28" rx="3" fill="#C6EADF" stroke="#009E73" stroke-width="1.4"/>
+<rect x="197" y="294" width="20" height="28" rx="3" fill="#C6EADF" stroke="#009E73" stroke-width="1.4"/>
+<rect x="224" y="294" width="20" height="28" rx="3" fill="#C6EADF" stroke="#009E73" stroke-width="1.4"/>
+<rect x="251" y="294" width="20" height="28" rx="3" fill="#C6EADF" stroke="#009E73" stroke-width="1.4"/>
+<text x="34.0" y="386.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#E69F00" text-anchor="start" >ESP 3</text>
+<rect x="162" y="366" width="20" height="28" rx="3" fill="#FBE8C4" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="189" y="366" width="20" height="28" rx="3" fill="#fff" stroke="#E69F00" stroke-width="1.4"/>
+<path d="M193 371 205 389M205 371 193 389" stroke="#B3261E" stroke-width="2.2" stroke-linecap="round"/>
+<rect x="216" y="366" width="20" height="28" rx="3" fill="#FBE8C4" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="243" y="366" width="20" height="28" rx="3" fill="#FBE8C4" stroke="#E69F00" stroke-width="1.4"/>
+<path d="M36 437 l14 14M50 437 l-14 14" stroke="#B3261E" stroke-width="2.4" stroke-linecap="round"/>
+<text x="60.0" y="450.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#5b636d" text-anchor="start" >error packet dropped</text>
+<text x="34.0" y="498.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#5b636d" text-anchor="start" >unsynchronized arrivals</text>
+<line x1="406" y1="136" x2="406" y2="408" stroke="#cfd4db" stroke-width="1.2"/>
+<line x1="435" y1="136" x2="435" y2="408" stroke="#cfd4db" stroke-width="1.2"/>
+<line x1="464" y1="136" x2="464" y2="408" stroke="#cfd4db" stroke-width="1.2"/>
+<line x1="493" y1="136" x2="493" y2="408" stroke="#cfd4db" stroke-width="1.2"/>
+<line x1="522" y1="136" x2="522" y2="408" stroke="#cfd4db" stroke-width="1.2"/>
+<line x1="551" y1="136" x2="551" y2="408" stroke="#cfd4db" stroke-width="1.2"/>
+<line x1="580" y1="136" x2="580" y2="408" stroke="#cfd4db" stroke-width="1.2"/>
+<path d="M464 126 v-7 h29 v7" fill="none" stroke="#5b636d" stroke-width="1.5"/>
+<text x="478.5" y="108.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#5b636d" text-anchor="middle" >0.1 s</text>
+<text x="338.0" y="170.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#D55E00" text-anchor="start" >ESP 0</text>
+<rect x="410.5" y="150" width="20" height="28" rx="3" fill="#F7D9C6" stroke="#D55E00" stroke-width="1.4"/>
+<rect x="439.5" y="150" width="20" height="28" rx="3" fill="#F7D9C6" stroke="#D55E00" stroke-width="1.4"/>
+<rect x="468.5" y="150" width="20" height="28" rx="3" fill="#F7D9C6" stroke="#D55E00" stroke-width="1.4"/>
+<rect x="497.5" y="150" width="20" height="28" rx="3" fill="#F7D9C6" stroke="#D55E00" stroke-width="1.4"/>
+<rect x="526.5" y="150" width="20" height="28" rx="3" fill="#F7D9C6" stroke="#D55E00" stroke-width="1.4"/>
+<rect x="555.5" y="150" width="20" height="28" rx="3" fill="#F7D9C6" stroke="#D55E00" stroke-width="1.4"/>
+<text x="338.0" y="242.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0072B2" text-anchor="start" >ESP 1</text>
+<rect x="410.5" y="222" width="20" height="28" rx="3" fill="#C7E1F2" stroke="#0072B2" stroke-width="1.4"/>
+<rect x="439.5" y="222" width="20" height="28" rx="3" fill="#C7E1F2" stroke="#0072B2" stroke-width="1.4"/>
+<rect x="468.5" y="222" width="20" height="28" rx="3" fill="#fff" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="4 3"/>
+<rect x="497.5" y="222" width="20" height="28" rx="3" fill="#C7E1F2" stroke="#0072B2" stroke-width="1.4"/>
+<rect x="526.5" y="222" width="20" height="28" rx="3" fill="#C7E1F2" stroke="#0072B2" stroke-width="1.4"/>
+<rect x="555.5" y="222" width="20" height="28" rx="3" fill="#C7E1F2" stroke="#0072B2" stroke-width="1.4"/>
+<text x="338.0" y="314.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#009E73" text-anchor="start" >ESP 2</text>
+<rect x="410.5" y="294" width="20" height="28" rx="3" fill="#C6EADF" stroke="#009E73" stroke-width="1.4"/>
+<rect x="439.5" y="294" width="20" height="28" rx="3" fill="#C6EADF" stroke="#009E73" stroke-width="1.4"/>
+<rect x="468.5" y="294" width="20" height="28" rx="3" fill="#C6EADF" stroke="#009E73" stroke-width="1.4"/>
+<rect x="497.5" y="294" width="20" height="28" rx="3" fill="#C6EADF" stroke="#009E73" stroke-width="1.4"/>
+<rect x="526.5" y="294" width="20" height="28" rx="3" fill="#C6EADF" stroke="#009E73" stroke-width="1.4"/>
+<rect x="555.5" y="294" width="20" height="28" rx="3" fill="#C6EADF" stroke="#009E73" stroke-width="1.4"/>
+<text x="338.0" y="386.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#E69F00" text-anchor="start" >ESP 3</text>
+<rect x="410.5" y="366" width="20" height="28" rx="3" fill="#FBE8C4" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="439.5" y="366" width="20" height="28" rx="3" fill="#fff" stroke="#E69F00" stroke-width="1.6" stroke-dasharray="4 3"/>
+<rect x="468.5" y="366" width="20" height="28" rx="3" fill="#FBE8C4" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="497.5" y="366" width="20" height="28" rx="3" fill="#FBE8C4" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="526.5" y="366" width="20" height="28" rx="3" fill="#FBE8C4" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="555.5" y="366" width="20" height="28" rx="3" fill="#FBE8C4" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="340" y="434" width="16" height="20" rx="2" fill="#fff" stroke="#5b636d" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="364.0" y="450.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#5b636d" text-anchor="start" >linear interpolation</text>
+<text x="338.0" y="498.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#5b636d" text-anchor="start" >9 packets per 0.1 s</text>
+<rect x="719" y="111" width="132" height="84" rx="2" fill="#FBE8C4" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="710" y="118" width="132" height="84" rx="2" fill="#C6EADF" stroke="#009E73" stroke-width="1.4"/>
+<rect x="701" y="125" width="132" height="84" rx="2" fill="#C7E1F2" stroke="#0072B2" stroke-width="1.4"/>
+<rect x="692" y="132" width="132" height="84" rx="2" fill="#F7D9C6" stroke="#D55E00" stroke-width="1.4"/>
+<line x1="692" y1="148.8" x2="824" y2="148.8" stroke="#D55E00" stroke-opacity=".35"/>
+<line x1="692" y1="165.6" x2="824" y2="165.6" stroke="#D55E00" stroke-opacity=".35"/>
+<line x1="692" y1="182.4" x2="824" y2="182.4" stroke="#D55E00" stroke-opacity=".35"/>
+<line x1="692" y1="199.2" x2="824" y2="199.2" stroke="#D55E00" stroke-opacity=".35"/>
+<text x="758.0" y="240.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b636d" text-anchor="middle" >180 (2 s)</text>
+<text x="682.0" y="180.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b636d" text-anchor="end" >114</text>
+<text x="860.0" y="124.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a" text-anchor="start" >× N</text>
+<line x1="757.0" y1="252" x2="757.0" y2="280" stroke="#1a1a1a" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="644" y="284" width="226" height="64" rx="10" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="757.0" y="313.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1a1a1a" text-anchor="middle" >Butterworth LPF</text>
+<text x="757.0" y="335.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b636d" text-anchor="middle" >high-frequency noise</text>
+<line x1="757.0" y1="350" x2="757.0" y2="376" stroke="#1a1a1a" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="644" y="380" width="226" height="64" rx="10" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="757.0" y="409.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1a1a1a" text-anchor="middle" >Background Removal</text>
+<text x="757.0" y="431.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b636d" text-anchor="middle" >static reflection (SVD)</text>
+<text x="757.0" y="498.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1a1a1a" text-anchor="middle" >180 × 114 × N block</text>
+<rect x="948" y="100" width="226" height="64" rx="10" fill="#eaf2fb" stroke="#0072B2" stroke-width="1.5"/>
+<text x="1061.0" y="129.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1a1a1a" text-anchor="middle" >TinyCNN</text>
+<text x="1061.0" y="151.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b636d" text-anchor="middle" >runs on Android CPU</text>
+<rect x="948" y="176" width="226" height="40" rx="10" fill="#fff" stroke="#a3abb5" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="1061.0" y="202.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b636d" text-anchor="middle" >baselines: Transformer · SVM</text>
+<line x1="1061.0" y1="222" x2="1061.0" y2="252" stroke="#1a1a1a" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="948" y="260" width="226" height="48" rx="24" fill="#fff" stroke="#1a1a1a" stroke-width="1.4"/>
+<text x="970.0" y="290.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1a1a1a" text-anchor="start" >Activity</text>
+<text x="1152.0" y="290.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b636d" text-anchor="end" >4 classes</text>
+<rect x="948" y="320" width="226" height="48" rx="24" fill="#fff" stroke="#1a1a1a" stroke-width="1.4"/>
+<text x="970.0" y="350.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1a1a1a" text-anchor="start" >Count</text>
+<text x="1152.0" y="350.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b636d" text-anchor="end" >3 classes</text>
+<rect x="948" y="380" width="226" height="48" rx="24" fill="#fff" stroke="#1a1a1a" stroke-width="1.4"/>
+<text x="970.0" y="410.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1a1a1a" text-anchor="start" >Location</text>
+<text x="1152.0" y="410.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b636d" text-anchor="end" >Z0–Z3</text>
+<text x="1061.0" y="498.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#5b636d" text-anchor="middle" >on-device, no cloud</text>
+</svg>

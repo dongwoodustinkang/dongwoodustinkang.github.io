@@ -9,7 +9,7 @@ function populateYearOptions() {
   const prevValue = yearFilterSelect.value || "all";
   yearFilterSelect.innerHTML = '<option value="all">Year</option>';
   const years = Array.from(
-    new Set(allProjects.map((p) => p.year).filter(Boolean).sort((a, b) => Number(b) - Number(a)))
+    new Set(allProjects.flatMap(projectYears).sort((a, b) => Number(b) - Number(a)))
   );
   years.forEach((year) => {
     const opt = document.createElement("option");
@@ -24,7 +24,7 @@ function renderProjects(categoryFilter = "all", yearFilter = "all") {
   projectsList.innerHTML = "";
   const filtered = allProjects.filter((p) => {
     const catOk  = categoryFilter === "all" || p.category === categoryFilter;
-    const yearOk = yearFilter === "all" || p.year === yearFilter;
+    const yearOk = yearFilter === "all" || projectYears(p).includes(yearFilter);
     return catOk && yearOk;
   });
 
@@ -64,7 +64,7 @@ function renderProjects(categoryFilter = "all", yearFilter = "all") {
 
     const venue = document.createElement("p");
     venue.className = "projects-tile-venue";
-    venue.textContent = [project.year, projectOrganization(project)].filter(Boolean).join(" ");
+    venue.textContent = [projectPeriod(project), projectOrganization(project)].filter(Boolean).join(" ");
 
     const copy = document.createElement("div");
     copy.className = "projects-tile-copy";

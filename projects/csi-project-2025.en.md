@@ -1,5 +1,5 @@
 ---
-title: "Advanced Data Preprocessing and a CSI-Based On-Device AIoT System"
+title: "Reading a Room Without Cameras: An On-Device Wi-Fi AI Sensing System"
 author: "Content Convergence Research Center"
 affiliation: Korea Electronics Technology Institute(KETI)
 venue: "2025 Korea Electronics Technology Institute(KETI)"
@@ -11,49 +11,136 @@ Links:
 ---
 
 ## Show
-assets/images/csi-project-2025/csi25-00.png
-assets/images/csi-project-2025/csi25-01.png
-assets/images/csi-project-2025/csi25-02.png
-assets/images/csi-project-2025/csi25-03.png
-assets/images/csi-project-2025/csi25-04.png
-assets/images/csi-project-2025/csi25-05.png
+<iframe class="project-md-demo" src="assets/demos/csi-lab.html?lang=en" title="CSI test room: a 3D animation of one Wi-Fi router and four CSI receivers picking up a person's activity and position"></iframe>
 
-## Overview
-In the third year of the project, we expanded the system to support multiple receivers and edge computing. We designed and built synchronized multi-stream data collection using sequence time alignment, with AI inference running on Android and Linux. We also successfully ported lightweight AI models, including TinyCNN, SVM, and attention-based models, to edge devices. The system achieved officially certified activity detection accuracy above 96% in TTA testing, demonstrating how software improvements can overcome hardware limitations.
+## At a glance
+Cameras are a hard sell in care homes and smart homes, because nobody wants to feel watched. Asking older people to wear a device all day isn't realistic either. So this project asks a simple question: can we tell what's happening in a room using only the Wi-Fi signal that's already there?
 
-## Media
-<iframe width="560" height="315" src="https://www.youtube.com/embed/35QwhL_oh_Q?si=BLU99dcGeCglYry6" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+It turns out we can. As Wi-Fi travels from a router to a receiver, people in the room bend and block it in tiny, measurable ways. These changes are captured as **Channel State Information (CSI)**. I built a contact-free AI sensing module that reads CSI to work out whether anyone is in the room, how many people there are, where they are and what they're doing.
 
-## Problem Definition
+Rather than buying better hardware, I fixed the three real bottlenecks in software: noisy raw signals, four receivers that disagree about the time, and the limited compute of a small home device. In certified testing by the Telecommunications Technology Association (TTA), the system scored **96.65% on activity recognition** (against a target of 80% and a previous best of 71.70%) and 93.16% on people counting. The work led to **three international conference papers (two as first author) and one patent application** for occupancy detection.
 
-#### Timestamp misalignment when scaling to multiple receivers
-The limited transmission and reception coverage of a single ESP32-S3 receiver created **dead zones**. To address this and improve spatial diversity, we expanded the system to connect up to four receivers. However, differences in packet processing and communication latency caused data to arrive at the server at different times. Training on these unsynchronized fused inputs led to a sharp decline in classification accuracy.
+```carousel
+item: Field demo
+video: assets/images/csi-project-2025/csi25-field-demo.mp4 | assets/images/csi-project-2025/csi25-field-demo-poster.jpg
+focus: left center
+text: A home hub in a real living space shows a person's position, activity and the number of people in the room, live, using nothing but Wi-Fi.
 
-#### Severe compute and memory constraints on mobile edge devices
-Compared with high-performance servers, mobile edge devices such as smartphones, tablets, and home hubs have **very limited processing power and memory**. Heavy, complex time-series models such as the Transformer explored early in the research could introduce unacceptable inference latency at the edge. The increased dimensionality of inputs from multiple sensors also made overfitting more severe.
+item: ESP32-S3 receiver
+demo: assets/demos/esp32-s3.html?v=2 | 3D model of the ESP32-S3 receiver board
+text: This is the small board that collects CSI. The chip under the metal shield measures the channel on every sub-carrier of every Wi-Fi packet and sends it on over MQTT.
 
-## Solution Process
-
-#### A TimeLocked sequence alignment algorithm
-I devised a **sequence time alignment method** combining a TimeLocked process, which compares device timestamps and waits for the latest arrival, with linear interpolation to fill gaps caused by delays. This uniformly aligned nine packets per 0.1-second interval and produced synchronized, two-second blocks of fused CSI data. The method substantially improved recognition accuracy in the multi-receiver setup. I presented this work as a first-author paper at an international conference.
-
-#### A Linux MQTT streaming pipeline and a full-stack Android implementation
-Relying entirely on a cloud server could introduce network latency and privacy concerns, so I designed an end-to-end architecture that runs on a local network. I built a **data collection pipeline that streams topics in real time using MQTT**, a lightweight IoT protocol. To prevent data bottlenecks, I refactored the existing system into modules and separated them into independent processes, creating a **parallel architecture**. I then ported the preprocessing and inference logic to **Android**, enabling real-time data collection and processing on a mobile device without an internet connection.
-
-#### Lightweight TinyCNN design and automated TF Lite deployment
-I designed TinyCNN and SVM classifiers suited to edge environments. After reducing tens of thousands of parameters, I trained the models in PyTorch and **converted them through ONNX into formats suitable for edge deployment**. These lighter models were successfully integrated into the Android app, enabling real-time parallel inference using only the Android CPU.
-
-| | Activity detection | Occupancy count | Location |
-| - | - | - | - |
-| 2 receivers | 95.52% | 89.64% | 99.5% |
-| 4 receivers | 97.78% | 96.67% | 99.62% |
-
-## Contribution
-
-#### An ICCE-Asia 2025 poster on overcoming hardware limitations through time alignment
-Resolving timestamp misalignment and packet arrival issues across four receivers through software architecture and time alignment had research value beyond fixing an implementation problem. I quantified how much the synchronization algorithm I designed improved AI recognition performance and developed these findings into a first-author research contribution.
-The research was presented as a poster at IEEE/IEIE ICCE-Asia 2025 under the title ["Robust Wifi Channel State Information-based Localization via Sequence Time Alignment"](https://ieeexplore.ieee.org/document/11263593).
-
+item: Live inference dashboard
+video: assets/images/csi-project-2025/csi25-dashboard.mp4 | assets/images/csi-project-2025/csi25-dashboard-poster.jpg
+text: A monitoring tool that puts each receiver's CSI heatmap, the predicted position, activity and head count, and the broker connection log all on one screen.
 ```
-D. Kang, et al., "Robust WiFi Channel State Information-Based Localization via Sequence Time Alignment," 2025 IEEE/IEIE International Conference on Consumer Electronics-Asia (ICCE-Asia), Busan, Korea, Republic of, 2025, pp. 1-3, doi: 10.1109/ICCE-Asia67487.2025.11263593.
+
+## Performance that holds up
+Starting from 76.93% with a single receiver, syncing several receivers and switching to a small TinyCNN model pushed every task (activity, people counting and location) well past both the 80% target and the previous best results.
+
+```perf
+tab: Activity recognition
+title: Activity recognition accuracy
+note: Certified test report · 4 classes
+bar: 4 receivers (TinyCNN) | 97.78 | best
+bar: Final average (2 and 4) | 96.65 | average
+bar: 2 receivers (TinyCNN) | 95.52
+bar: Project target | 80.00 | target
+bar: Single receiver (2024) | 76.93
+bar: Previous best | 71.70
+summary: With four receivers the model reached 97.78%, and even two receivers managed 95.52%. That comfortably beats both the 80% target and the previous best of 71.70%, and it's **20.85 percentage points** better than a single receiver.
+
+tab: People counting
+title: People counting accuracy
+note: Certified test report · 3 classes
+bar: 4 receivers (TinyCNN) | 96.67 | best
+bar: Final average (2 and 4) | 93.16 | average
+bar: 2 receivers (TinyCNN) | 89.64
+bar: Project target | 80.00 | target
+bar: Single receiver (2024) | 72.94
+summary: When several people stand close together, they block each other's signals. Placing a receiver in each corner of the room (spatial diversity) and syncing them with TimeLocked solved this, lifting accuracy by **23.73 percentage points** over a single receiver.
+
+tab: Location (zones)
+title: Zone-level location accuracy
+note: 4 zones (Z0–Z3)
+bar: 4 receivers (TinyCNN) | 99.62 | best
+bar: 2 receivers (TinyCNN) | 99.50
+bar: Single receiver (SVM) | 92.84
+summary: Two receivers already reached 99.50% and four reached 99.62%. Compared with a single receiver (92.84%), the error rate fell from 7.16% to just **0.38%**.
+
+tab: Model size (TinyCNN vs Transformer)
+title: Parameters, memory and FLOPs by model
+note: TinyCNN vs Enhanced CNN vs Transformer
+image: assets/images/csi-project-2025/csi25-model-complexity.png | Bar charts comparing parameter count (K), memory (MB) and FLOPs (M) for TinyCNN, Enhanced CNN and Transformer with 1, 2 and 4 receivers. The Transformer uses about 2,760K parameters and about 10.5 MB of memory; TinyCNN is the smallest on all three.
+summary: A modern Transformer was simply too heavy for a small home device: too much memory, too much computation and a real risk of overfitting. Based on these numbers I chose **TinyCNN**, which is far smaller and cheaper to run yet still hit 96.65% on activity recognition while running in real time on an Android CPU.
 ```
+
+## Cleaning up a messy wireless signal
+The raw numbers that come out of an off-the-shelf Wi-Fi chip can't go straight into an AI model.
+When you convert them to amplitude, noise spikes appear all the time. And when the connection gets shaky, sub-carriers that should be empty (the "null" sub-carriers) fill up with junk values, which breaks the shape of the model's input.
+
+To keep the input shape consistent, I kept only the valid sub-carriers. I then wrote a zero-phase Butterworth low-pass filter that removes high-frequency noise without shifting the signal in time. This preprocessing alone **improved the signal-to-noise ratio (SNR) by more than 15 dB on average**.
+
+The harder problem was the background. Walls and furniture reflect Wi-Fi far more strongly than a moving person does, so over time the model started learning changes in the room rather than changes in people. My fix was to record the CSI of the empty room, use singular value decomposition (SVD) to find its fixed components, and subtract them from the live signal. This made it much easier to tell an empty room from one with someone moving in it.
+
+```perf
+tab: Noise spikes · before and after filtering
+compare: assets/images/csi-project-2025/csi25-noise-raw.png | assets/images/csi-project-2025/csi25-noise-butterworth.png | Raw CSI amplitude | After Butterworth LPF
+caption: **Raw CSI amplitude** → **After the Butterworth low-pass filter**
+
+tab: Static background · before and after SVD (patent logic)
+compare: assets/images/csi-project-2025/csi25-svd-before.png | assets/images/csi-project-2025/csi25-svd-after.png | Before background removal | After SVD subtraction
+caption: **Before background removal** (fixed reflections from walls and furniture dominate) → **After subtracting the top SVD ranks** (empty room and human movement separate clearly)
+
+tab: Preprocessing pipeline
+step: Raw CSI (I/Q) | Take the amplitude | Spikes and null values mixed in
+step: Drop null indices | 114 valid sub-carriers | Consistent input shape
+step: Butterworth LPF | Zero-phase filtering | SNR up by 15 dB+
+step: SVD background removal | Strip wall and furniture reflections | Occupancy check
+step: Clean CSI block | Empty room vs movement | 76.93% (single receiver)
+```
+
+## Getting four receivers to agree on the time
+A single receiver (an ESP32-S3) has blind spots: the signal gets blocked behind furniture or around corners. To cover the whole room I went up to four receivers. The catch was that each one processes and sends packets with a slightly different delay, so their timestamps never lined up when they reached the server. Training a model on this out-of-sync data actually made it less accurate.
+
+My solution, which I call **TimeLocked**, waits for the receiver that started last and locks every stream to that moment. Any gaps are then filled with linear interpolation. The result is a steady nine packets per 0.1 seconds, packed into synchronised two-second blocks of 180 × 114 × N values. This let all channels be collected together cleanly. I measured how much it improved location and activity recognition and **presented the work as first author at IEEE/IEIE ICCE-Asia 2025**.
+
+```showcase
+tab: Time alignment
+image: assets/images/csi-project-2025/csi25-time-sync-arch.svg?v=en | Four stages of CSI time synchronisation: MQTT ingest and error-packet removal, alignment into 0.1-second bins with linear interpolation, Butterworth filtering and background removal on the 180 × 114 × N block, and on-device TinyCNN inference
+caption: Inside the CSI time-synchronisation pipeline
+text: Packets arrive over MQTT and broken ones are thrown out. The rest are **lined up at nine packets per 0.1 seconds, with any gaps filled by linear interpolation**. The resulting 180 × 114 × N block is filtered and classified right on the device.
+
+tab: TimeLocked
+image: assets/images/csi-project-2025/csi25-timelocked.svg?v=en | TimeLocked concept: (a) ESP 0–3 start sending at different times; (b) everything is locked to the latest start, the earlier data is dropped, and a two-second aligned block is taken out
+caption: How TimeLocked works
+text: When the receivers start at different moments, **TimeLocked locks onto the latest timestamp** and drops (pops) everything before it. What's left is a multi-channel block in which every receiver lines up perfectly.
+```
+
+## A small model that runs on the device
+Sending everything to a cloud server adds network delay, and it means private data from people's homes leaves the building. To avoid both, I designed an MQTT streaming pipeline that stays on the local network from start to finish. To stop any one step from becoming a bottleneck, I split data collection, preprocessing and inference into separate processes.
+
+When choosing a model, I found that Transformer-style models were heavy and showed a big gap between training and validation accuracy, which is a classic sign of overfitting. So I designed a small TinyCNN built from Conv2D–BatchNorm–ReLU blocks and global average pooling, and converted it from PyTorch to ONNX to TFLite (FP32). I then ported the whole preprocessing and inference stack from the Python server to Android, one to one, and built an on-device home hub app that runs smoothly without lag.
+
+```showcase
+tab: TinyCNN vs Transformer
+image: assets/images/csi-project-2025/csi25-tinycnn-vs-transformer.png | Learning curves with four receivers: TinyCNN converges steadily with a small gap between training and validation accuracy, while the Transformer's gap opens up from epoch 25, with training near 99% and validation near 90%
+caption: Generalisation · learning curves with four receivers
+text: The Transformer's training accuracy climbs towards 99%, but validation stalls at around 90%, an **overfitting gap of roughly 9 points**. TinyCNN **converges steadily with a gap of just 1–2 points**.
+
+tab: Accuracy and latency by receiver count
+image: assets/images/csi-project-2025/csi25-esp-acc-latency.png | Comparison with 1, 2 and 4 receivers: TinyCNN's accuracy rises from 92.5% to 93.8% while inference stays under 3 ms; the Transformer's accuracy drops to 91.2% and inference grows to about 35 ms
+caption: Scalability · 1, 2 and 4 receivers
+text: Going from one receiver to four, TinyCNN's **accuracy rose from 92.5% to 93.8% while inference stayed under 3 ms**. The Transformer, by contrast, fell to 91.2% and slowed to around 35 ms.
+```
+
+## Independently verified results
+Every core algorithm was checked by someone outside the team: through peer review at international conferences, a patent application, and certified test reports from the Telecommunications Technology Association (TTA).
+
+| Metric (TTA certified test) | Previous best / target | Single receiver (2024) | 2 receivers (2025) | 4 receivers (2025) | Final TTA result |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Activity recognition accuracy (%) | 71.70 / 80.00 | 76.93 | 95.52 | **97.78** | **96.65** |
+| People counting accuracy (%) | 53.85 / 80.00 | 72.94 | 89.64 | **96.67** | **93.16** |
+| Indoor location accuracy (%) | — | — | 99.50 | **99.62** | — |
+| CSI stations streaming live (units) | Target 4 | 1 | 2 | **4** | **4** |
+| **Self-built CSI sequence dataset (total)** | **Target 5,000** | **6,075** | **—** | **—** | **92,160** |

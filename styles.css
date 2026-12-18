@@ -39,6 +39,17 @@ main { position: relative; z-index: 1; margin: 0 auto; }
   white-space: nowrap;
   border: 0;
 }
+/* Simple centered footer line on the Works list and project detail pages. */
+.site-footer-bar {
+  position: relative;
+  z-index: 1;
+  padding: 40px 24px 48px;
+  color: #999;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
 a:focus-visible, button:focus-visible, select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;

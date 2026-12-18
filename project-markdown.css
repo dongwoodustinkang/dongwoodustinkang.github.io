@@ -132,6 +132,30 @@
   border-bottom: 1.5px solid var(--line);
 }
 .project-md-table td:first-child { color: var(--text-sub); }
+.project-md-table .is-right { text-align: right; font-variant-numeric: tabular-nums; }
+.project-md-table .is-center { text-align: center; }
+/* On wider screens long cells wrap inside the reading column; phones keep one line and scroll sideways. */
+@media (min-width: 701px) {
+  .detail-page .project-md-table th,
+  .detail-page .project-md-table td { white-space: normal; vertical-align: middle; }
+}
+/* Detail pages: tables sit a little wider than the 680px text column, in the body font. */
+.detail-page .project-md-table-wrap {
+  --table-wide: min(var(--article-wide), 760px);
+  width: var(--table-wide);
+  max-width: none;
+  margin: 36px calc((100% - var(--table-wide)) / 2);
+}
+.detail-page .project-md-table { font-size: 14.5px; line-height: 1.5; }
+.detail-page .project-md-table th,
+.detail-page .project-md-table td { padding: 14px 12px; }
+.detail-page .project-md-table th {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.detail-page .project-md-table td:first-child { color: #333; }
 .project-md-table tbody tr:last-child td { border-bottom: none; }
 .project-md-table tbody tr:hover td { background: rgba(128, 128, 128, 0.05); }
 
@@ -151,6 +175,12 @@
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+/* Interactive demos (assets/demos/*.html): light backdrop while loading, taller box on phones. */
+.project-md-iframe-wrap:has(> .project-md-demo) { background: #eef3f9; }
+@media (max-width: 700px) {
+  .project-md-iframe-wrap:has(> .project-md-demo) { aspect-ratio: 4 / 3; }
 }
 
 /* ── Code block wrapper ── */
@@ -286,4 +316,450 @@
 
 .katex {
   font-size: 1.05em;
+}
+
+/* ── Performance chart (```perf blocks; see renderPerfBlock in markdown.js) ── */
+.perf-chart { margin: 36px 0; }
+.detail-page .perf-chart {
+  width: var(--article-wide);
+  max-width: none;
+  margin-inline: calc((100% - var(--article-wide)) / 2);
+}
+.perf-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.perf-tabs::-webkit-scrollbar { display: none; }
+.perf-tab {
+  flex: none;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #f0f0f0;
+  color: #333;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.perf-tab:hover { background: #e6e6e6; }
+.perf-tab[aria-selected="true"] { background: #111; color: #fff; }
+.perf-tab:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.perf-panel:focus-visible { outline: 2px solid #2563eb; outline-offset: 4px; border-radius: 16px; }
+.perf-card {
+  padding: 30px 28px 26px;
+  border: 1px solid #e4e4e4;
+  border-radius: 16px;
+  background: #f6f6f6;
+}
+.perf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 26px;
+}
+.perf-chart .perf-head p { margin: 0; }
+.perf-title { color: #111; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.perf-note { color: #777; font-size: 13px; line-height: 1.4; }
+.perf-chart .perf-bars { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.perf-bar {
+  display: grid;
+  grid-template-columns: minmax(140px, 200px) 1fr 72px;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.perf-label { color: #333; }
+.perf-bar.is-best .perf-label { color: #111; font-weight: 700; }
+.perf-track { position: relative; height: 26px; border-radius: 5px; background: #e2e2e5; overflow: hidden; }
+.perf-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 5px;
+  background: #98989f;
+  transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.perf-panel.is-shown .perf-fill { width: var(--value); }
+.perf-bar.is-best .perf-fill { background: #111; }
+.perf-bar.is-average .perf-fill { background: #2563eb; }
+.perf-bar.is-target .perf-fill {
+  border-right: 2px dashed #555;
+  border-radius: 5px 0 0 5px;
+  background: #cfcfd4;
+}
+.perf-value { color: #333; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.perf-bar.is-best .perf-value { color: #111; font-weight: 700; }
+.perf-figure {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #e4e4e4;
+  border-radius: 12px;
+  background: #fff;
+}
+.perf-figure img { display: block; width: 100%; height: auto; }
+.perf-chart .perf-summary {
+  margin: 26px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid #e2e2e2;
+  color: #444;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.perf-summary strong { color: #111; }
+/* Before/after slider (compare: lines). The "after" image is clipped to the left of --pos. */
+.perf-compare-frame {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 14px;
+  border-radius: 14px;
+  background: #0d0d10;
+}
+.perf-compare {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.perf-compare img { display: block; max-width: 100%; height: auto; pointer-events: none; }
+.perf-compare-after { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.perf-compare-after img { width: 100%; height: 100%; }
+.perf-compare-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 44px;
+  transform: translateX(-50%);
+  outline: none;
+}
+.perf-compare-handle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #fff;
+  box-shadow: 0 0 8px rgb(0 0 0 / 45%);
+}
+.perf-compare-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
+  transform: translate(-50%, -50%);
+  transition: transform 160ms ease;
+}
+.perf-compare-knob svg { width: 20px; height: 20px; }
+.perf-compare.is-dragging .perf-compare-knob,
+.perf-compare-handle:hover .perf-compare-knob { transform: translate(-50%, -50%) scale(1.08); }
+.perf-compare-handle:focus-visible .perf-compare-knob { box-shadow: 0 0 0 3px #2563eb, 0 4px 14px rgb(0 0 0 / 35%); }
+.perf-compare-tag {
+  position: absolute;
+  top: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: opacity 160ms ease;
+}
+.perf-compare-tag.is-after { left: 10px; }
+.perf-compare-tag.is-before { right: 10px; }
+.perf-compare-tag.is-hidden { opacity: 0; }
+.perf-compare-frame + .perf-compare-frame { margin-top: 16px; }
+.perf-chart .perf-caption { margin: 18px 0 0; color: #555; font-size: 14.5px; line-height: 1.6; }
+.perf-chart .perf-caption strong { color: #111; }
+
+/* Process diagram (step: lines): boxes left to right, stacked on phones. */
+.perf-chart .perf-steps {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.perf-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 16px 14px;
+  border: 1px solid #e2e2e2;
+  border-radius: 12px;
+  background: #fff;
+}
+.perf-step + .perf-step::before {
+  content: "→";
+  position: absolute;
+  top: 50%;
+  left: -21px;
+  color: #999;
+  font-size: 16px;
+  transform: translateY(-50%);
+}
+.perf-step-index { color: #2563eb; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.perf-step-title { color: #111; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.perf-step-line { color: #666; font-size: 13px; line-height: 1.45; }
+.perf-step:last-child { border-color: #111; }
+
+@media (max-width: 700px) {
+  .perf-card { padding: 22px 18px 20px; border-radius: 14px; }
+  .perf-head { margin-bottom: 20px; }
+  .perf-title { font-size: 16px; }
+  .perf-bar { grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 14px; }
+  .perf-label { grid-column: 1 / -1; }
+  .perf-track { height: 20px; }
+  .perf-figure { padding: 8px; }
+  .perf-chart .perf-summary { font-size: 14px; }
+  /* Phones: the caption names both images, so the corner tags would only crowd the handle. */
+  .perf-chart .perf-card:has(.perf-compare) { padding: 12px 12px 18px; }
+  .perf-compare-frame { padding: 6px; border-radius: 10px; }
+  .perf-compare-knob { width: 30px; height: 30px; }
+  .perf-compare-knob svg { width: 16px; height: 16px; }
+  .perf-compare-tag { display: none; }
+  .perf-chart .perf-caption { font-size: 13.5px; }
+  .perf-chart .perf-steps { grid-auto-flow: row; gap: 22px; }
+  .perf-step + .perf-step::before { content: "↓"; top: -19px; left: 50%; transform: translateX(-50%); }
+  .perf-tab { padding: 8px 14px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .perf-fill { transition: none; }
+}
+
+/* ── Figure + pill toggle (```showcase blocks; see renderShowcaseBlock in markdown.js) ── */
+.showcase { margin: 44px 0; }
+.detail-page .showcase {
+  width: var(--article-wide);
+  max-width: none;
+  margin-inline: calc((100% - var(--article-wide)) / 2);
+}
+/* Items share one grid cell so the box keeps the tallest item's height while they cross-fade. */
+.showcase-stack { display: grid; }
+.showcase-stack { grid-template-columns: minmax(0, 1fr); }
+.showcase-stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  align-self: center;
+  transition: opacity 420ms ease, visibility 0s linear 0s;
+}
+.showcase-stack > [aria-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 420ms ease, visibility 0s linear 420ms;
+}
+.showcase-figure { margin: 0; }
+.showcase-figure img { display: block; width: 100%; height: auto; }
+/* Phones: keep figure text readable by scrolling the figure sideways instead of shrinking it. */
+@media (max-width: 700px) {
+  .showcase-media { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .showcase-media img { width: 680px; max-width: none; }
+}
+.showcase-figure figcaption {
+  margin-top: 18px;
+  color: #6e6e73;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+.showcase-toggle {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 28px auto 0;
+  padding: 4px;
+  border-radius: 999px;
+  background: #e8e8ed;
+}
+.showcase-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 999px;
+  background: #1d1d1f;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+}
+.showcase-toggle.is-animated .showcase-indicator {
+  transition: transform 380ms cubic-bezier(0.32, 0.72, 0, 1), width 380ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.showcase-tab {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #1d1d1f;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 300ms ease;
+}
+.showcase-tab[aria-selected="true"] { color: #fff; }
+.showcase-tab:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.showcase-texts { max-width: 700px; margin: 26px auto 0; }
+.detail-page .showcase .showcase-text {
+  margin: 0;
+  color: #6e6e73;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.55;
+  text-align: center;
+}
+.showcase-text strong { color: #1d1d1f; font-weight: 600; }
+@media (max-width: 700px) {
+  .showcase-figure figcaption { margin-top: 12px; font-size: 12px; }
+  .showcase-toggle { margin-top: 20px; }
+  .showcase-tab { padding: 9px 14px; font-size: 14px; }
+  .detail-page .showcase .showcase-text { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase-stack > *, .showcase-stack > [aria-hidden="true"], .showcase-toggle.is-animated .showcase-indicator { transition: none; }
+}
+
+/* ── Sideways card rows (```carousel blocks; see renderCarouselBlock in markdown.js) ──
+   The row runs to both screen edges; the first card lines up with the wide article column. */
+.media-carousel { margin: 44px 0; }
+.detail-page .media-carousel {
+  --carousel-inset: max(20px, (100vw - var(--article-wide)) / 2);
+  width: 100vw;
+  max-width: none;
+  margin-inline: calc(50% - 50vw);
+}
+.media-carousel-track {
+  display: flex;
+  column-gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--carousel-inset, 0px);
+  padding-inline: var(--carousel-inset, 0px);
+  scrollbar-width: none;
+}
+.media-carousel-track::-webkit-scrollbar { display: none; }
+.media-carousel-track:focus-visible { outline: 2px solid #2563eb; outline-offset: 4px; }
+.media-card {
+  flex: none;
+  width: min(680px, 72vw);
+  margin: 0;
+  scroll-snap-align: start;
+}
+.media-card-media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 24px;
+  background: #f5f5f7;
+  isolation: isolate;
+}
+.media-card-media > img,
+.media-card-media > video,
+.media-card-media > iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+.media-card-play {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(232 232 237 / 72%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #1d1d1f;
+  cursor: pointer;
+}
+.media-card-play svg { width: 16px; height: 16px; fill: currentColor; }
+.media-card-play .icon-pause, .media-card.is-playing .media-card-play .icon-play { display: none; }
+.media-card.is-playing .media-card-play .icon-pause { display: block; }
+.media-card-play:focus-visible, .media-carousel-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.detail-page .media-card figcaption {
+  max-width: 520px;
+  margin: 22px 0 0;
+  padding-inline: 16px;
+  color: #6e6e73;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+.media-card figcaption strong { color: #1d1d1f; font-weight: 600; }
+.media-carousel-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 24px;
+  padding-inline: var(--carousel-inset, 0px);
+}
+.media-carousel-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e8e8ed;
+  color: #1d1d1f;
+  cursor: pointer;
+  transition: background-color 200ms ease, opacity 200ms ease;
+}
+.media-carousel-btn svg { width: 18px; height: 18px; }
+.media-carousel-btn:hover:not(:disabled) { background: #dcdce1; }
+.media-carousel-btn:disabled { opacity: 0.42; cursor: default; }
+/* Touch screens: a swipe over the 3D card should move the row, so the model only turns by itself there. */
+@media (pointer: coarse) { .media-card-media > iframe { pointer-events: none; } }
+@media (max-width: 700px) {
+  .media-carousel-track { column-gap: 12px; }
+  .media-card { width: 84vw; }
+  .media-card-media { aspect-ratio: 4 / 3; border-radius: 18px; }
+  .detail-page .media-card figcaption { margin-top: 16px; padding-inline: 4px; font-size: 14px; }
+  .media-card-play { right: 12px; bottom: 12px; }
 }

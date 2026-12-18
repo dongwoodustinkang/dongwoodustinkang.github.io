@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CSI 실험 환경</title>
+  <!-- Three.js animation of the CSI test room: one Wi-Fi router, four CSI receivers, one person.
+       Embedded in projects/csi-project-2025.md with an <iframe>. Labels follow ?lang=en or the site's saved language. -->
+  <style>
+    :root {
+      --ink: #12243d;
+      --navy: #173a63;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #eef3f9; font-family: var(--font); color: var(--ink); }
+    #stage { position: absolute; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .labels { position: absolute; inset: 0; pointer-events: none; }
+    .tag {
+      position: absolute;
+      left: 0; top: 0;
+      padding: 6px 12px;
+      border: 1.5px solid rgb(255 255 255 / 85%);
+      border-radius: 8px;
+      background: var(--navy);
+      box-shadow: 0 4px 14px rgb(23 58 99 / 22%);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition: background-color 200ms ease, box-shadow 200ms ease;
+      will-change: transform;
+    }
+    .tag.is-active { background: #e8590c; box-shadow: 0 4px 18px rgb(232 89 12 / 35%); }
+    .tag-floor {
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      color: rgb(23 58 99 / 35%);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .hud {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 9px 16px;
+      border: 1px solid rgb(255 255 255 / 80%);
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgb(255 255 255 / 78%), rgb(255 255 255 / 52%));
+      box-shadow: 0 8px 26px rgb(18 36 61 / 10%), inset 0 1px 0 rgb(255 255 255 / 90%);
+      -webkit-backdrop-filter: blur(16px) saturate(170%);
+      backdrop-filter: blur(16px) saturate(170%);
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+    .hud-item { display: flex; align-items: baseline; gap: 6px; font-size: 13px; }
+    .hud-key { color: rgb(18 36 61 / 50%); font-weight: 500; }
+    .hud-value { min-width: 3.2em; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .hud-divider { width: 1px; height: 16px; background: rgb(18 36 61 / 12%); }
+    .hud-waves { display: flex; gap: 6px; }
+    .hud-wave { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: rgb(18 36 61 / 45%); }
+    .hud-wave canvas { width: 46px; height: 20px; }
+
+
+    @media (max-width: 620px) {
+      .tag { padding: 4px 8px; border-radius: 6px; font-size: 11px; }
+      .tag-floor { font-size: 11px; }
+      .hud { bottom: 8px; gap: 10px; padding: 6px 12px; }
+      .hud-item { font-size: 11px; gap: 4px; }
+      .hud-waves, .hud-divider.waves { display: none; }
+    }
+    @media (max-width: 380px) {
+      .hud-item.position, .hud-divider:has(+ .hud-item.position) { display: none; }
+    }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+  <div class="labels" id="labels" aria-hidden="true"></div>
+  <div class="hud" id="hud" role="status" aria-live="off">
+    <div class="hud-item"><span class="hud-key" data-text="occupancy"></span><span class="hud-value" id="hud-occupancy"></span></div>
+    <span class="hud-divider"></span>
+    <div class="hud-item"><span class="hud-key" data-text="activity"></span><span class="hud-value" id="hud-activity"></span></div>
+    <span class="hud-divider"></span>
+    <div class="hud-item position"><span class="hud-key" data-text="position"></span><span class="hud-value" id="hud-position"></span></div>
+    <span class="hud-divider waves"></span>
+    <div class="hud-waves" id="hud-waves"></div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "three";
+
+    // ── Language ──────────────────────────────────────────────────────────────
+    let lang = "ko";
+    try { lang = localStorage.getItem("language") === "en" ? "en" : "ko"; } catch (_) {}
+    const requested = new URLSearchParams(location.search).get("lang");
+    if (requested === "ko" || requested === "en") lang = requested;
+    document.documentElement.lang = lang;
+    const TEXT = {
+      ko: {
+        router: "WiFi 공유기", device: n => `CSI 측정 장치 ${n}`, deviceShort: n => `장치 ${n}`,
+        occupancy: "재실", activity: "행동", position: "위치",
+        people: n => `${n}명`, walk: "걷기", stand: "서 있기", sit: "앉기", none: "—",
+      },
+      en: {
+        router: "Wi-Fi Router", device: n => `CSI Receiver ${n}`, deviceShort: n => `RX ${n}`,
+        occupancy: "Occupancy", activity: "Activity", position: "Position",
+        people: n => (n === 1 ? "1 person" : `${n} people`), walk: "Walking", stand: "Standing", sit: "Sitting", none: "—",
+      },
+    }[lang];
+    document.title = lang === "en" ? "CSI test environment" : "CSI 실험 환경";
+    document.querySelectorAll("[data-text]").forEach(el => { el.textContent = TEXT[el.dataset.text]; });
+
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // ── Renderer, scene, camera ───────────────────────────────────────────────
+    const stage = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#eef3f9");
+    const camera = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 100);
+    const lookTarget = new THREE.Vector3(0, 0.2, 0.15);
+
+    scene.add(new THREE.HemisphereLight("#ffffff", "#dde6f1", 2.1));
+    const sun = new THREE.DirectionalLight("#ffffff", 1.6);
+    sun.position.set(-4, 10, 6);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 6, bottom: -6, near: 1, far: 30 });
+    sun.shadow.bias = -0.0008;
+    sun.shadow.radius = 4;
+    scene.add(sun);
+
+    const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...extra });
+    function mesh(geometry, material, x = 0, y = 0, z = 0, { cast = true, receive = true } = {}) {
+      const m = new THREE.Mesh(geometry, material);
+      m.position.set(x, y, z);
+      m.castShadow = cast;
+      m.receiveShadow = receive;
+      return m;
+    }
+
+    // ── Room (8 m × 5 m; x right, z toward the viewer) ───────────────────────
+    const ROOM = { w: 8, d: 5, wallH: 1.15, wallT: 0.14 };
+    const halfW = ROOM.w / 2, halfD = ROOM.d / 2;
+    const room = new THREE.Group();
+    scene.add(room);
+
+    const ground = mesh(new THREE.PlaneGeometry(40, 40), mat("#e7edf5"), 0, -0.02, 0, { cast: false });
+    ground.rotation.x = -Math.PI / 2;
+    room.add(ground);
+    const floor = mesh(new THREE.BoxGeometry(ROOM.w, 0.04, ROOM.d), mat("#f8fafd", { roughness: 0.9 }), 0, 0, 0, { cast: false });
+    room.add(floor);
+
+    // Faint 1 m grid so position changes read as distances.
+    const grid = new THREE.GridHelper(8, 8, "#d5dfeb", "#e3eaf3");
+    grid.scale.z = ROOM.d / ROOM.w;
+    grid.position.y = 0.025;
+    room.add(grid);
+
+    // Translucent glass walls with a light-blue rim, like the floor plan.
+    const wallMat = new THREE.MeshStandardMaterial({ color: "#bcd8f7", transparent: true, opacity: 0.42, roughness: 0.2, depthWrite: false });
+    const rimMat = new THREE.MeshBasicMaterial({ color: "#9cc6f5" });
+    const EXIT = { x0: -halfW + 0.15, x1: -halfW + 1.55 };   // door opening in the back wall
+    function wall(x0, z0, x1, z1, height = ROOM.wallH) {
+      const len = Math.hypot(x1 - x0, z1 - z0);
+      const along = x0 === x1 ? "z" : "x";
+      const geo = along === "x" ? new THREE.BoxGeometry(len, height, ROOM.wallT) : new THREE.BoxGeometry(ROOM.wallT, height, len);
+      const w = mesh(geo, wallMat, (x0 + x1) / 2, height / 2, (z0 + z1) / 2, { cast: false, receive: false });
+      w.renderOrder = 2;
+      room.add(w);
+      const rimGeo = along === "x" ? new THREE.BoxGeometry(len, 0.03, ROOM.wallT + 0.02) : new THREE.BoxGeometry(ROOM.wallT + 0.02, 0.03, len);
+      room.add(mesh(rimGeo, rimMat, (x0 + x1) / 2, height, (z0 + z1) / 2, { cast: false, receive: false }));
+    }
+    wall(EXIT.x1, -halfD, halfW, -halfD);             // back wall, right of the door
+    wall(-halfW, -halfD, EXIT.x0, -halfD);            // back wall stub left of the door
+    wall(-halfW, -halfD, -halfW, halfD);              // left
+    wall(halfW, -halfD, halfW, halfD);                // right
+    wall(-halfW, halfD, halfW, halfD, 0.5);           // front, kept low so the counters stay visible
+
+    // Built-in counters along the front wall, split in two like the plan.
+    const beige = mat("#eadfca", { roughness: 0.85 });
+    const counterD = 1.0, counterH = 0.74;
+    for (const side of [-1, 1]) {
+      const w = halfW - 0.1;
+      room.add(mesh(new THREE.BoxGeometry(w, counterH, counterD), beige, side * (w / 2 + 0.05), counterH / 2, halfD - counterD / 2 - 0.07));
+    }
+    room.add(mesh(new THREE.BoxGeometry(0.06, 1.15, counterD), wallMat, 0, 0.575, halfD - counterD / 2 - 0.07, { cast: false }));
+
+    // Router alcove (beige floor patch) and the router on a low cabinet.
+    const alcove = mesh(new THREE.BoxGeometry(1.7, 0.012, 1.0), beige, 0, 0.026, -halfD + 0.57, { cast: false });
+    room.add(alcove);
+    const routerStand = mesh(new THREE.BoxGeometry(0.9, 0.62, 0.45), mat("#f1e8d6"), 0, 0.31, -halfD + 0.35);
+    room.add(routerStand);
+    const router = new THREE.Group();
+    router.position.set(0, 0.62, -halfD + 0.35);
+    router.add(mesh(new THREE.BoxGeometry(0.56, 0.07, 0.32), mat("#ffffff", { roughness: 0.4 }), 0, 0.035, 0));
+    for (const side of [-1, 1]) {
+      const antenna = mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.46, 10), mat("#f4f6f9", { roughness: 0.4 }), side * 0.22, 0.29, -0.13);
+      antenna.rotation.z = side * -0.12;
+      router.add(antenna);
+    }
+    const routerLed = mesh(new THREE.BoxGeometry(0.2, 0.012, 0.01), new THREE.MeshBasicMaterial({ color: "#22c55e" }), 0, 0.045, 0.161, { cast: false });
+    router.add(routerLed);
+    room.add(router);
+    const ROUTER_ORIGIN = new THREE.Vector3(0, 0.95, -halfD + 0.35);
+
+    // EXIT painted on the floor by the door.
+    function floorText(text) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 96;
+      const g = c.getContext("2d");
+      g.fillStyle = "rgba(23,58,99,0.28)";
+      g.font = "800 64px -apple-system, Helvetica, Arial, sans-serif";
+      g.textBaseline = "middle";
+      g.fillText(text, 8, 50);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.41), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2;
+      return m;
+    }
+    const exitText = floorText("EXIT");
+    exitText.position.set(-halfW + 1.05, 0.03, -halfD + 0.55);
+    room.add(exitText);
+
+    // ── Office chair ──────────────────────────────────────────────────────────
+    const CHAIR = { x: -1.15, z: -0.35, facing: Math.PI * 0.12 };
+    const chair = new THREE.Group();
+    const chairBlue = mat("#2f7bf6", { roughness: 0.55 });
+    const chairDark = mat("#2c3440", { roughness: 0.5 });
+    chair.add(mesh(new THREE.BoxGeometry(0.52, 0.08, 0.5), chairBlue, 0, 0.47, 0));
+    const back = mesh(new THREE.BoxGeometry(0.5, 0.5, 0.07), chairBlue, 0, 0.8, -0.26);
+    back.rotation.x = -0.12;
+    chair.add(back);
+    for (const side of [-1, 1]) chair.add(mesh(new THREE.BoxGeometry(0.05, 0.05, 0.36), chairDark, side * 0.28, 0.64, 0.02));
+    chair.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.36, 10), chairDark, 0, 0.27, 0));
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const leg = mesh(new THREE.BoxGeometry(0.05, 0.035, 0.3), chairDark, Math.sin(a) * 0.15, 0.08, Math.cos(a) * 0.15);
+      leg.rotation.y = a;
+      chair.add(leg);
+      chair.add(mesh(new THREE.SphereGeometry(0.035, 10, 8), chairDark, Math.sin(a) * 0.29, 0.035, Math.cos(a) * 0.29));
+    }
+    chair.position.set(CHAIR.x, 0, CHAIR.z);
+    chair.rotation.y = CHAIR.facing;
+    room.add(chair);
+
+    // ── CSI receivers (ESP32 modules) at the four corners ────────────────────
+    // Numbering follows the plan: 2 back-left, 3 back-right, 0 front-left, 1 front-right.
+    const DEVICE_SPOTS = [
+      { id: 0, x: -halfW + 0.35, y: counterH + 0.17, z: halfD - 0.55, side: -1 },
+      { id: 1, x: halfW - 0.35, y: counterH + 0.17, z: halfD - 0.55, side: 1 },
+      { id: 2, x: -halfW + 0.2, y: 0.95, z: -halfD + 0.45, side: -1 },
+      { id: 3, x: halfW - 0.2, y: 0.95, z: -halfD + 0.45, side: 1 },
+    ];
+    const DEVICE_COLORS = ["#2563eb", "#0891b2", "#7c3aed", "#db2777"];
+
+    function chipBadgeTexture() {
+      const c = document.createElement("canvas");
+      c.width = c.height = 128;
+      const g = c.getContext("2d");
+      g.fillStyle = "#ffffff";
+      g.beginPath(); g.arc(64, 64, 62, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#173a63";
+      g.beginPath(); g.arc(64, 64, 52, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#ffffff"; g.lineWidth = 5; g.lineJoin = "round";
+      g.strokeRect(44, 44, 40, 40);
+      g.strokeRect(54, 54, 20, 20);
+      g.lineCap = "round";
+      for (const p of [52, 64, 76]) {
+        g.beginPath(); g.moveTo(p, 44); g.lineTo(p, 34); g.stroke();
+        g.beginPath(); g.moveTo(p, 84); g.lineTo(p, 94); g.stroke();
+        g.beginPath(); g.moveTo(44, p); g.lineTo(34, p); g.stroke();
+        g.beginPath(); g.moveTo(84, p); g.lineTo(94, p); g.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+    const badgeTex = chipBadgeTexture();
+
+    const devices = DEVICE_SPOTS.map(spot => {
+      const group = new THREE.Group();
+      group.position.set(spot.x, spot.y, spot.z);
+      // White enclosure with a small screen, like the modules in the photos.
+      group.add(mesh(new THREE.BoxGeometry(0.16, 0.24, 0.16), mat("#fbfcfe", { roughness: 0.45 })));
+      group.add(mesh(new THREE.BoxGeometry(0.11, 0.08, 0.005), new THREE.MeshBasicMaterial({ color: "#1f2937" }), 0, 0.04, 0.082, { cast: false }));
+      if (spot.id >= 2) group.add(mesh(new THREE.BoxGeometry(0.05, 0.95, 0.05), mat("#d8e2ee"), 0, -0.6, 0)); // wall-mount pole
+      const badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTex, depthTest: false, transparent: true }));
+      badge.scale.set(0.42, 0.42, 1);
+      badge.position.set(0, 0.42, 0);
+      badge.renderOrder = 10;
+      group.add(badge);
+      // Pulse ring on the floor when a packet arrives.
+      const pulse = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.2, 40), new THREE.MeshBasicMaterial({ color: DEVICE_COLORS[spot.id], transparent: true, opacity: 0, depthWrite: false }));
+      pulse.rotation.x = -Math.PI / 2;
+      pulse.position.set(spot.x, 0.035, spot.z);
+      room.add(pulse);
+      room.add(group);
+      const target = new THREE.Vector3(spot.x, spot.y + 0.05, spot.z);
+      return { ...spot, group, badge, pulse, pulseT: 1, target, disturbance: 0, history: new Array(46).fill(0.5) };
+    });
+
+    // ── Wi-Fi links: router → each receiver, with packets flying along them ──
+    const linkBase = new THREE.Color("#7fb2ef");
+    const linkHot = new THREE.Color("#f97316");
+    const links = devices.map(device => {
+      const curve = new THREE.QuadraticBezierCurve3(
+        ROUTER_ORIGIN.clone(),
+        ROUTER_ORIGIN.clone().lerp(device.target, 0.5).add(new THREE.Vector3(0, 0.9, 0)),
+        device.target.clone(),
+      );
+      const geometry = new THREE.TubeGeometry(curve, 48, 0.012, 6, false);
+      const material = new THREE.MeshBasicMaterial({ color: linkBase.clone(), transparent: true, opacity: 0.45, depthWrite: false });
+      const tube = new THREE.Mesh(geometry, material);
+      tube.renderOrder = 3;
+      room.add(tube);
+      const packets = Array.from({ length: 3 }, (_, i) => {
+        const p = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), new THREE.MeshBasicMaterial({ color: linkBase.clone(), transparent: true }));
+        p.userData.offset = i / 3;
+        p.renderOrder = 4;
+        room.add(p);
+        return p;
+      });
+      // The link's footprint on the floor, used to tell whether the person is standing in its path.
+      return { device, curve, material, packets, a: new THREE.Vector2(ROUTER_ORIGIN.x, ROUTER_ORIGIN.z), b: new THREE.Vector2(device.x, device.z) };
+    });
+
+    // Expanding rings from the router.
+    const waves = Array.from({ length: 3 }, (_, i) => {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 96), new THREE.MeshBasicMaterial({ color: "#3b82f6", transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(ROUTER_ORIGIN.x, 0.04, ROUTER_ORIGIN.z);
+      ring.userData.offset = i / 3;
+      room.add(ring);
+      return ring;
+    });
+
+    // ── Person ────────────────────────────────────────────────────────────────
+    const skin = mat("#f2c7a5", { roughness: 0.6 });
+    const shirt = mat("#2b6fe0", { roughness: 0.6 });
+    const pants = mat("#263142", { roughness: 0.7 });
+    const hair = mat("#14161a", { roughness: 0.6 });
+    const person = new THREE.Group();
+    const body = new THREE.Group();                 // everything above the hips
+    body.position.y = 0.88;
+    person.add(body);
+    body.add(mesh(new THREE.CapsuleGeometry(0.19, 0.42, 6, 14), shirt, 0, 0.3, 0));
+    const head = new THREE.Group();
+    head.position.y = 0.78;
+    head.add(mesh(new THREE.SphereGeometry(0.13, 20, 16), skin));
+    const hairCap = mesh(new THREE.SphereGeometry(0.137, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hair);
+    hairCap.rotation.x = -0.25;
+    head.add(hairCap);
+    body.add(head);
+    function limb(length, radius, material) {
+      const pivot = new THREE.Group();
+      const m = mesh(new THREE.CapsuleGeometry(radius, length - radius * 2, 4, 10), material, 0, -length / 2, 0);
+      pivot.add(m);
+      return pivot;
+    }
+    const arms = [-1, 1].map(side => {
+      const arm = limb(0.56, 0.06, shirt);
+      arm.position.set(side * 0.25, 0.56, 0);
+      arm.add(mesh(new THREE.SphereGeometry(0.055, 12, 10), skin, 0, -0.56, 0));
+      body.add(arm);
+      return arm;
+    });
+    const legs = [-1, 1].map(side => {
+      const thigh = limb(0.45, 0.075, pants);
+      thigh.position.set(side * 0.1, 0.88, 0);
+      const shin = limb(0.43, 0.068, pants);
+      shin.position.y = -0.45;
+      shin.add(mesh(new THREE.BoxGeometry(0.11, 0.07, 0.22), mat("#f4f4f4"), 0, -0.44, 0.05));
+      thigh.add(shin);
+      person.add(thigh);
+      return { thigh, shin };
+    });
+    room.add(person);
+
+    // Estimated location: a soft ring that trails the person, as the model would report it.
+    const estimate = new THREE.Group();
+    const estRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.47, 64), new THREE.MeshBasicMaterial({ color: "#2563eb", transparent: true, opacity: 0.75, depthWrite: false }));
+    const estFill = new THREE.Mesh(new THREE.CircleGeometry(0.42, 48), new THREE.MeshBasicMaterial({ color: "#3b82f6", transparent: true, opacity: 0.1, depthWrite: false }));
+    for (const m of [estRing, estFill]) { m.rotation.x = -Math.PI / 2; estimate.add(m); }
+    estimate.position.y = 0.035;
+    room.add(estimate);
+
+    // ── Script: walk in, stand, sit on the chair, walk around, leave, empty room ──
+    const chairFront = new THREE.Vector2(CHAIR.x + Math.sin(CHAIR.facing) * 0.62, CHAIR.z + Math.cos(CHAIR.facing) * 0.62);
+    const STEPS = [
+      { type: "walk", path: [[-3.15, -3.4], [-3.15, -2.0], [-2.2, -0.9], [-0.2, 0.35]] },
+      { type: "stand", duration: 2.6 },
+      { type: "walk", path: [[chairFront.x, chairFront.y]] },
+      { type: "sit", duration: 4.2 },
+      { type: "walk", path: [[0.6, 0.55], [2.4, 0.45]] },
+      { type: "stand", duration: 2.4 },
+      { type: "walk", path: [[2.6, -1.2], [0.9, -1.25], [-2.3, -1.3], [-3.15, -2.0], [-3.15, -3.4]] },
+      { type: "empty", duration: 2.4 },
+    ];
+    const WALK_SPEED = 1.05;
+    const pos = new THREE.Vector2(-3.15, -3.4);
+    let heading = 0;
+    let stepIndex = 0, stepTime = 0, waypoint = 0, sitAmount = 0, walkPhase = 0, activity = "walk";
+    const est = new THREE.Vector2().copy(pos);
+
+    function angleLerp(a, b, t) {
+      let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (d < -Math.PI) d += Math.PI * 2;
+      return a + d * t;
+    }
+
+    function updatePerson(dt) {
+      const step = STEPS[stepIndex];
+      stepTime += dt;
+      let moving = false;
+      let wantSit = 0;
+      if (step.type === "walk") {
+        const [tx, tz] = step.path[waypoint];
+        const to = new THREE.Vector2(tx, tz).sub(pos);
+        const dist = to.length();
+        // Stand up from the chair before walking away.
+        if (sitAmount > 0.02) {
+          wantSit = 0;
+          activity = sitAmount > 0.5 ? "sit" : "stand";
+        } else if (dist < 0.04) {
+          waypoint += 1;
+          if (waypoint >= step.path.length) next();
+        } else {
+          const move = Math.min(dist, WALK_SPEED * dt);
+          pos.addScaledVector(to.normalize(), move);
+          heading = angleLerp(heading, Math.atan2(to.x, to.y), Math.min(1, dt * 9));
+          moving = true;
+          activity = "walk";
+        }
+      } else if (step.type === "sit") {
+        wantSit = 1;
+        heading = angleLerp(heading, CHAIR.facing, Math.min(1, dt * 6));
+        activity = sitAmount > 0.3 ? "sit" : "stand";
+        if (stepTime > step.duration) next();
+      } else {
+        activity = step.type;
+        if (stepTime > step.duration) next();
+      }
+
+      // Sitting slides the body back onto the seat and folds the legs.
+      sitAmount += (wantSit - sitAmount) * Math.min(1, dt * 4);
+      const seat = new THREE.Vector2(CHAIR.x, CHAIR.z);
+      const base = step.type === "sit" || sitAmount > 0.02 ? chairFront.clone().lerp(seat, sitAmount) : pos;
+      if (step.type === "sit" || sitAmount > 0.02) pos.copy(chairFront);   // stand up where you sat down
+
+      walkPhase += moving ? dt * 7.2 : 0;
+      const swing = moving ? Math.sin(walkPhase) : 0;
+      const idle = Math.sin(performance.now() / 900) * 0.012;
+      person.position.set(base.x, -0.38 * sitAmount + (moving ? Math.abs(Math.cos(walkPhase)) * 0.03 : 0), base.y);
+      person.rotation.y = heading;
+      person.visible = pos.y > -halfD - 0.6 || moving;
+      legs.forEach(({ thigh, shin }, i) => {
+        const s = i === 0 ? swing : -swing;
+        thigh.rotation.x = -s * 0.5 * (1 - sitAmount) - sitAmount * 1.5;
+        shin.rotation.x = Math.max(0, -s) * 0.6 * (1 - sitAmount) + sitAmount * 1.5;
+      });
+      arms.forEach((arm, i) => {
+        const s = i === 0 ? -swing : swing;
+        arm.rotation.x = -s * 0.45 * (1 - sitAmount) - sitAmount * 0.55;
+        arm.rotation.z = (i === 0 ? -1 : 1) * 0.06;
+      });
+      body.rotation.x = moving ? 0.05 : -0.04 * sitAmount;
+      body.position.y = 0.88 + idle * (moving ? 0 : 1);
+
+      // Estimated position (smoothed, with a little jitter) and whether anyone is in the room.
+      const inside = Math.abs(base.x) < halfW && Math.abs(base.y) < halfD && step.type !== "empty";
+      const jitter = 0.05;
+      est.lerp(new THREE.Vector2(base.x + (Math.random() - 0.5) * jitter, base.y + (Math.random() - 0.5) * jitter), Math.min(1, dt * 3));
+      estimate.position.x = est.x;
+      estimate.position.z = est.y;
+      const targetOpacity = inside ? 1 : 0;
+      estimate.userData.opacity = (estimate.userData.opacity ?? 0) + (targetOpacity - (estimate.userData.opacity ?? 0)) * Math.min(1, dt * 5);
+      estRing.material.opacity = 0.75 * estimate.userData.opacity;
+      estFill.material.opacity = 0.1 * estimate.userData.opacity;
+      return { inside, moving, base };
+    }
+
+    function next() {
+      stepIndex = (stepIndex + 1) % STEPS.length;
+      stepTime = 0;
+      waypoint = 0;
+      if (stepIndex === 0) pos.set(-3.15, -3.4);
+    }
+
+    // ── Labels (HTML, positioned from 3D points every frame) ─────────────────
+    const labelsEl = document.getElementById("labels");
+    const compact = () => innerWidth < 620;
+    function makeTag(className = "tag") {
+      const el = document.createElement("div");
+      el.className = className;
+      labelsEl.appendChild(el);
+      return el;
+    }
+    const routerTag = makeTag();
+    const deviceTags = devices.map(() => makeTag());
+    function setLabelText() {
+      routerTag.textContent = TEXT.router;
+      deviceTags.forEach((tag, i) => { tag.textContent = compact() ? TEXT.deviceShort(devices[i].id) : TEXT.device(devices[i].id); });
+    }
+    setLabelText();
+    const projected = new THREE.Vector3();
+    function placeTag(el, point, align) {
+      projected.copy(point).project(camera);
+      const x = (projected.x * 0.5 + 0.5) * innerWidth;
+      const y = (-projected.y * 0.5 + 0.5) * innerHeight;
+      const gap = compact() ? 14 : 22;
+      const w = el.offsetWidth, h = el.offsetHeight;
+      let left = x - w / 2, top = y - h / 2;
+      if (align === "left") left = x - w - gap;
+      if (align === "right") left = x + gap;
+      if (align === "above") top = y - h - gap;
+      left = Math.max(6, Math.min(innerWidth - w - 6, left));
+      top = Math.max(6, Math.min(innerHeight - h - 6, top));
+      el.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
+    }
+
+    // ── HUD ───────────────────────────────────────────────────────────────────
+    const hudOccupancy = document.getElementById("hud-occupancy");
+    const hudActivity = document.getElementById("hud-activity");
+    const hudPosition = document.getElementById("hud-position");
+    const wavesEl = document.getElementById("hud-waves");
+    const sparks = devices.map(device => {
+      const wrap = document.createElement("div");
+      wrap.className = "hud-wave";
+      wrap.textContent = device.id;
+      const c = document.createElement("canvas");
+      c.width = 92; c.height = 40;
+      wrap.appendChild(c);
+      wavesEl.appendChild(wrap);
+      return c.getContext("2d");
+    });
+    // Waveforms listed in receiver order 0–3.
+    const devicesById = [...devices].sort((a, b) => a.id - b.id);
+    function drawSparks() {
+      devicesById.forEach((device, i) => {
+        const g = sparks[i];
+        g.clearRect(0, 0, 92, 40);
+        g.strokeStyle = device.disturbance > 0.35 ? "#f97316" : DEVICE_COLORS[device.id];
+        g.lineWidth = 2.2;
+        g.lineJoin = "round";
+        g.beginPath();
+        device.history.forEach((v, k) => {
+          const x = (k / (device.history.length - 1)) * 92;
+          const y = 38 - v * 36;
+          k ? g.lineTo(x, y) : g.moveTo(x, y);
+        });
+        g.stroke();
+      });
+    }
+
+    // ── Layout ───────────────────────────────────────────────────────────────
+    function resize() {
+      const w = stage.clientWidth || innerWidth, h = stage.clientHeight || innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      // Keep the room and its side labels in frame on narrow (phone) embeds.
+      const widen = Math.max(1, (16 / 9) / camera.aspect);
+      // Phones use short labels ("장치 0"), so the room can sit closer.
+      const distance = 12.8 * Math.pow(widen, 0.92) * (w < 620 ? 0.8 : 1);
+      camera.userData.distance = distance;
+      camera.updateProjectionMatrix();
+      setLabelText();
+    }
+    addEventListener("resize", resize);
+    resize();
+
+    // Gentle parallax with the pointer (no drag, so page scrolling is never captured).
+    const pointer = new THREE.Vector2();
+    addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse") return;
+      pointer.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
+    });
+    const look = new THREE.Vector2();
+
+    // ── Frame loop ───────────────────────────────────────────────────────────
+    const segPoint = new THREE.Vector2();
+    function distanceToSegment(p, a, b) {
+      const ab = segPoint.copy(b).sub(a);
+      const t = Math.max(0, Math.min(1, new THREE.Vector2().copy(p).sub(a).dot(ab) / ab.lengthSq()));
+      return p.distanceTo(new THREE.Vector2().copy(a).addScaledVector(ab, t));
+    }
+
+    let last = performance.now(), clock = 0, sampleTimer = 0, visible = true, running = false;
+    function frame(now) {
+      running = false;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      clock += dt;
+
+      const state = updatePerson(dt);
+
+      // Camera: slow sway plus pointer parallax.
+      look.lerp(pointer, Math.min(1, dt * 3));
+      const az = Math.sin(clock * 0.18) * 0.07 + look.x * 0.18;
+      const el = 0.92 + look.y * 0.08;
+      const d = camera.userData.distance;
+      camera.position.set(Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d).add(lookTarget);
+      camera.lookAt(lookTarget);
+
+      // Router waves.
+      waves.forEach(ring => {
+        const t = (clock * 0.32 + ring.userData.offset) % 1;
+        ring.scale.setScalar(0.3 + t * 4.2);
+        ring.material.opacity = (1 - t) * (1 - t) * 0.3;
+      });
+      routerLed.material.color.set(Math.sin(clock * 14) > 0 ? "#22c55e" : "#86efac");
+
+      // Links: a person standing in a link's path disturbs that receiver's CSI.
+      const motion = !state.inside ? 0 : state.moving ? 1 : activity === "sit" ? 0.45 : 0.6;
+      links.forEach(link => {
+        const dist = distanceToSegment(state.base, link.a, link.b);
+        const near = state.inside ? Math.exp(-((dist / 0.75) ** 2)) : 0;
+        const target = near * motion;
+        const device = link.device;
+        device.disturbance += (target - device.disturbance) * Math.min(1, dt * 4);
+        const heat = Math.min(1, device.disturbance * 1.6);
+        link.material.color.copy(linkBase).lerp(linkHot, heat);
+        link.material.opacity = 0.35 + heat * 0.5;
+        link.packets.forEach(packet => {
+          const t = (clock * 0.42 + packet.userData.offset) % 1;
+          link.curve.getPointAt(t, packet.position);
+          if (heat > 0.1) packet.position.y += Math.sin(t * 40 + clock * 18) * 0.06 * heat;
+          packet.material.color.copy(linkBase).lerp(linkHot, heat);
+          packet.material.opacity = Math.min(1, t * 6) * Math.min(1, (1 - t) * 6);
+          if (t > 0.97 && device.pulseT >= 1) device.pulseT = 0;
+        });
+        device.pulseT = Math.min(1, device.pulseT + dt * 1.6);
+        device.pulse.scale.setScalar(1 + device.pulseT * 2.2);
+        device.pulse.material.opacity = (1 - device.pulseT) * 0.6;
+        device.pulse.material.color.copy(new THREE.Color(DEVICE_COLORS[device.id])).lerp(linkHot, heat);
+      });
+
+      // CSI amplitude samples (~25 per second).
+      sampleTimer += dt;
+      if (sampleTimer > 0.04) {
+        sampleTimer = 0;
+        devices.forEach(device => {
+          const calm = 0.5 + Math.sin(clock * 2.3 + device.id) * 0.03 + (Math.random() - 0.5) * 0.05;
+          const burst = device.disturbance * (Math.sin(clock * 17 + device.id * 2) * 0.32 + (Math.random() - 0.5) * 0.36);
+          device.history.push(Math.max(0.03, Math.min(0.97, calm + burst)));
+          device.history.shift();
+        });
+        drawSparks();
+      }
+
+      // Labels and HUD.
+      placeTag(routerTag, new THREE.Vector3(ROUTER_ORIGIN.x, 1.55, ROUTER_ORIGIN.z), "above");
+      devices.forEach((device, i) => {
+        placeTag(deviceTags[i], new THREE.Vector3(device.x, device.y + 0.42, device.z), device.side < 0 ? "left" : "right");
+        deviceTags[i].classList.toggle("is-active", device.disturbance > 0.35);
+      });
+      hudOccupancy.textContent = TEXT.people(state.inside ? 1 : 0);
+      hudActivity.textContent = state.inside ? TEXT[activity] || TEXT.walk : TEXT.none;
+      hudPosition.textContent = state.inside ? `${(est.x + halfW).toFixed(1)}, ${(est.y + halfD).toFixed(1)} m` : TEXT.none;
+
+      renderer.render(scene, camera);
+      if (!reduceMotion) schedule();
+    }
+    function schedule() {
+      if (running || !visible || document.hidden) return;
+      running = true;
+      requestAnimationFrame(frame);
+    }
+
+    // Only animate while the embed is on screen.
+    new IntersectionObserver(entries => {
+      visible = entries[0].isIntersecting;
+      if (visible) { last = performance.now(); schedule(); }
+    }).observe(stage);
+    document.addEventListener("visibilitychange", () => { last = performance.now(); schedule(); });
+
+    if (reduceMotion) {
+      // A single still: the person standing in the room, one link disturbed.
+      stepIndex = 1; pos.set(-0.2, 0.35); est.copy(pos);
+      for (let i = 0; i < 40; i++) frame(last + 50 * (i + 1));
+    } else {
+      schedule();
+    }
+  </script>
+</body>
+</html>

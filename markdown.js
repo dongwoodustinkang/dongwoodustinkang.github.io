@@ -47,6 +47,171 @@ function parseInlineMarkdown(raw, contentPath = "") {
   return text;
 }
 
+// ```perf fence → tabbed performance chart (tabs are wired up by initPerfCharts in project-detail.js).
+//   tab: Tab name             starts a panel
+//   title: / note:            panel heading and the small note on its right
+//   bar: Label | 97.78 | best one bar; style is best, average, target or empty. `unit:` (default %) and `max:` (default 100) apply to the panel
+//   image: path | alt text    an image (e.g. a chart from a report) inside the panel
+//   compare: before | after | before label | after label
+//                             drag-to-compare slider; dragging right wipes the "after" image over the "before" one
+//   step: Title | line | line one box of a left-to-right process diagram (repeat for each step)
+//   caption: text             plain line under the media; summary: text adds a closing line with a divider.
+//                             Both accept **bold** and other inline Markdown
+let perfBlockCount = 0;
+function renderPerfBlock(lines = [], contentPath = "") {
+  const panels = [];
+  let panel = null;
+  for (const raw of lines) {
+    const match = raw.trim().match(/^(tab|title|note|bar|image|compare|step|caption|summary|unit|max):\s*(.*)$/i);
+    if (!match) continue;
+    const key = match[1].toLowerCase();
+    const value = match[2].trim();
+    if (key === "tab") { panel = { tab: value, bars: [], images: [], compares: [], steps: [], unit: "%", max: 100 }; panels.push(panel); continue; }
+    if (!panel) continue;
+    if (key === "bar") {
+      const [label = "", amount = "", style = ""] = value.split("|").map(part => part.trim());
+      panel.bars.push({ label, amount, style: style.toLowerCase() });
+    } else if (key === "image") {
+      const [src = "", alt = ""] = value.split("|").map(part => part.trim());
+      panel.images.push({ src, alt });
+    } else if (key === "compare") {
+      const [before = "", after = "", beforeLabel = "", afterLabel = ""] = value.split("|").map(part => part.trim());
+      panel.compares.push({ before, after, beforeLabel, afterLabel });
+    } else if (key === "step") {
+      panel.steps.push(value.split("|").map(part => part.trim()).filter(Boolean));
+    } else if (key === "max") panel.max = Number(value) || 100;
+    else panel[key] = value;
+  }
+  if (!panels.length) return "";
+  const id = `perf-${++perfBlockCount}`;
+  const tabs = panels.map((p, i) =>
+    `<button class="perf-tab" type="button" role="tab" id="${id}-tab-${i}" aria-controls="${id}-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${escapeHtml(p.tab)}</button>`
+  ).join("");
+  const body = panels.map((p, i) => {
+    const head = (p.title || p.note)
+      ? `<div class="perf-head">${p.title ? `<p class="perf-title">${escapeHtml(p.title)}</p>` : ""}${p.note ? `<p class="perf-note">${escapeHtml(p.note)}</p>` : ""}</div>` : "";
+    const bars = p.bars.length ? `<ul class="perf-bars">${p.bars.map(bar => {
+      const amount = Number(bar.amount.replace(/,/g, ""));
+      const width = Math.max(0, Math.min(100, (amount / p.max) * 100));
+      const style = ["best", "average", "target"].includes(bar.style) ? ` is-${bar.style}` : "";
+      return `<li class="perf-bar${style}"><span class="perf-label">${escapeHtml(bar.label)}</span>` +
+        `<span class="perf-track" aria-hidden="true"><span class="perf-fill" style="--value: ${width.toFixed(2)}%"></span></span>` +
+        `<span class="perf-value">${escapeHtml(bar.amount)}${escapeHtml(p.unit)}</span></li>`;
+    }).join("")}</ul>` : "";
+    const images = p.images.map(image =>
+      `<figure class="perf-figure"><img src="${escapeHtml(resolveContentPath(image.src, contentPath))}" alt="${escapeHtml(image.alt)}" loading="lazy" /></figure>`
+    ).join("");
+    const compares = p.compares.map(pair => {
+      const beforeLabel = pair.beforeLabel || siteText("처리 전", "Before");
+      const afterLabel = pair.afterLabel || siteText("처리 후", "After");
+      const src = path => escapeHtml(resolveContentPath(path, contentPath));
+      return `<div class="perf-compare-frame"><div class="perf-compare" style="--pos: 8%">` +
+        `<img class="perf-compare-before" src="${src(pair.before)}" alt="${escapeHtml(beforeLabel)}" loading="lazy" draggable="false" />` +
+        `<div class="perf-compare-after"><img src="${src(pair.after)}" alt="${escapeHtml(afterLabel)}" loading="lazy" draggable="false" /></div>` +
+        `<span class="perf-compare-tag is-after" aria-hidden="true">${escapeHtml(afterLabel)}</span>` +
+        `<span class="perf-compare-tag is-before" aria-hidden="true">${escapeHtml(beforeLabel)}</span>` +
+        `<div class="perf-compare-handle" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" ` +
+        `aria-label="${escapeHtml(siteText(`${beforeLabel} / ${afterLabel} 비교`, `Compare ${beforeLabel} and ${afterLabel}`))}">` +
+        `<span class="perf-compare-knob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></svg></span>` +
+        `</div></div></div>`;
+    }).join("");
+    const steps = p.steps.length ? `<ol class="perf-steps">${p.steps.map(([title = "", ...lines], n) =>
+      `<li class="perf-step"><span class="perf-step-index" aria-hidden="true">${String(n + 1).padStart(2, "0")}</span>` +
+      `<span class="perf-step-title">${escapeHtml(title)}</span>` +
+      lines.map(line => `<span class="perf-step-line">${parseInlineMarkdown(line, contentPath)}</span>`).join("") + `</li>`
+    ).join("")}</ol>` : "";
+    const caption = p.caption ? `<p class="perf-caption">${parseInlineMarkdown(p.caption, contentPath)}</p>` : "";
+    const summary = p.summary ? `<p class="perf-summary">${parseInlineMarkdown(p.summary, contentPath)}</p>` : "";
+    return `<div class="perf-panel" role="tabpanel" id="${id}-panel-${i}" aria-labelledby="${id}-tab-${i}" tabindex="0"${i === 0 ? "" : " hidden"}>` +
+      `<div class="perf-card">${head}${bars}${compares}${images}${steps}${caption}${summary}</div></div>`;
+  }).join("");
+  return `<div class="perf-chart"><div class="perf-tabs" role="tablist">${tabs}</div>${body}</div>`;
+}
+
+// ```showcase fence → one large figure with a pill toggle under it (wired up by initShowcases in project-detail.js).
+//   tab: Button text     starts an item
+//   image: path | alt    the figure
+//   caption: text        small line under the figure
+//   text: text           description under the toggle; **bold** and other inline Markdown work
+let showcaseCount = 0;
+function renderShowcaseBlock(lines = [], contentPath = "") {
+  const items = [];
+  let item = null;
+  for (const raw of lines) {
+    const match = raw.trim().match(/^(tab|image|caption|text):\s*(.*)$/i);
+    if (!match) continue;
+    const key = match[1].toLowerCase();
+    const value = match[2].trim();
+    if (key === "tab") { item = { tab: value }; items.push(item); continue; }
+    if (!item) continue;
+    if (key === "image") {
+      const [src = "", alt = ""] = value.split("|").map(part => part.trim());
+      item.src = src; item.alt = alt;
+    } else item[key] = value;
+  }
+  if (!items.length) return "";
+  const id = `showcase-${++showcaseCount}`;
+  const figures = items.map((it, i) =>
+    `<figure class="showcase-figure" id="${id}-figure-${i}"${i ? ' aria-hidden="true"' : ""}>` +
+    (it.src ? `<div class="showcase-media"><img src="${escapeHtml(resolveContentPath(it.src, contentPath))}" alt="${escapeHtml(it.alt || "")}" loading="lazy" /></div>` : "") +
+    (it.caption ? `<figcaption>${parseInlineMarkdown(it.caption, contentPath)}</figcaption>` : "") +
+    `</figure>`).join("");
+  const tabs = items.map((it, i) =>
+    `<button class="showcase-tab" type="button" role="tab" id="${id}-tab-${i}" aria-controls="${id}-figure-${i} ${id}-text-${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${escapeHtml(it.tab)}</button>`).join("");
+  const texts = items.map((it, i) =>
+    `<p class="showcase-text" id="${id}-text-${i}" role="tabpanel" aria-labelledby="${id}-tab-${i}"${i ? ' aria-hidden="true"' : ""}>${parseInlineMarkdown(it.text || "", contentPath)}</p>`).join("");
+  return `<div class="showcase"><div class="showcase-stack">${figures}</div>` +
+    `<div class="showcase-toggle" role="tablist"><span class="showcase-indicator" aria-hidden="true"></span>${tabs}</div>` +
+    `<div class="showcase-stack showcase-texts">${texts}</div></div>`;
+}
+
+// ```carousel fence → a row of large rounded cards that scrolls sideways, with ‹ › buttons
+// (wired up by initMediaCarousels in project-detail.js).
+//   item: Title           starts a card; shown in bold before the text
+//   video: path | poster  a muted clip that loops while the card is on screen
+//   image: path | alt     a photo
+//   focus: left           which part stays in view when the card crops the media (CSS object-position)
+//   demo: path | title    an interactive page in an iframe (e.g. assets/demos/esp32-s3.html)
+//   text: description     gray text under the card; inline Markdown works
+function renderCarouselBlock(lines = [], contentPath = "") {
+  const items = [];
+  let item = null;
+  for (const raw of lines) {
+    const match = raw.trim().match(/^(item|video|image|demo|text|focus):\s*(.*)$/i);
+    if (!match) continue;
+    const key = match[1].toLowerCase();
+    const value = match[2].trim();
+    if (key === "item") { item = { title: value }; items.push(item); continue; }
+    if (!item) continue;
+    if (key === "text" || key === "focus") { item[key] = value; continue; }
+    const [src = "", extra = ""] = value.split("|").map(part => part.trim());
+    item.kind = key; item.src = resolveContentPath(src, contentPath); item.extra = extra;
+  }
+  if (!items.length) return "";
+  const playIcon = '<svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+  const pauseIcon = '<svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+  const cards = items.map(it => {
+    let media = "";
+    const focus = it.focus ? ` style="object-position: ${escapeHtml(it.focus)}"` : "";
+    if (it.kind === "video") {
+      const poster = it.extra ? ` poster="${escapeHtml(resolveContentPath(it.extra, contentPath))}"` : "";
+      media = `<video muted loop playsinline preload="metadata"${poster}${focus} aria-label="${escapeHtml(it.title)}"><source src="${escapeHtml(it.src)}" type="video/mp4" /></video>` +
+        `<button class="media-card-play" type="button" aria-label="${siteText("영상 일시정지", "Pause video")}" data-label-play="${siteText("영상 재생", "Play video")}" data-label-pause="${siteText("영상 일시정지", "Pause video")}">${playIcon}${pauseIcon}</button>`;
+    } else if (it.kind === "image") {
+      media = `<img src="${escapeHtml(it.src)}" alt="${escapeHtml(it.extra || it.title)}" loading="lazy"${focus} />`;
+    } else if (it.kind === "demo") {
+      media = `<iframe src="${escapeHtml(it.src)}" title="${escapeHtml(it.extra || it.title)}" loading="lazy"></iframe>`;
+    }
+    const text = it.text ? ` ${parseInlineMarkdown(it.text, contentPath)}` : "";
+    return `<figure class="media-card is-${it.kind || "empty"}"><div class="media-card-media">${media}</div>` +
+      `<figcaption><strong>${escapeHtml(it.title)}.</strong>${text}</figcaption></figure>`;
+  }).join("");
+  const chevron = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<div class="media-carousel"><div class="media-carousel-track" tabindex="0" role="region" aria-label="${siteText("프로젝트 미디어", "Project media")}">${cards}</div>` +
+    `<div class="media-carousel-nav"><button class="media-carousel-btn is-prev" type="button" aria-label="${siteText("이전", "Previous")}" disabled>${chevron("M14.5 6 8.5 12l6 6")}</button>` +
+    `<button class="media-carousel-btn is-next" type="button" aria-label="${siteText("다음", "Next")}">${chevron("M9.5 6l6 6-6 6")}</button></div></div>`;
+}
+
 function markdownLinesToHtml(lines = [], contentPath = "") {
   const html = [];
   let listTag = "";
@@ -90,14 +255,20 @@ function markdownLinesToHtml(lines = [], contentPath = "") {
     const hasHeader = tableRows.length > 1 && isSep(parseRow(tableRows[1]));
     const dataStart = hasHeader ? 2 : 0;
 
+    // `---:` right-aligns a column and `:---:` centers it, as in standard Markdown.
+    const aligns = hasHeader ? parseRow(tableRows[1]).map((c) =>
+      c.endsWith(":") ? (c.startsWith(":") ? "center" : "right") : "") : [];
+    const cell = (tag, c, i) =>
+      `<${tag}${aligns[i] ? ` class="is-${aligns[i]}"` : ""}>${parseInlineMarkdown(c, contentPath)}</${tag}>`;
+
     let t = `<div class="project-md-table-wrap"><table class="project-md-table">`;
     if (hasHeader) {
-      t += `<thead><tr>${firstRow.map((c) => `<th>${parseInlineMarkdown(c, contentPath)}</th>`).join("")}</tr></thead>`;
+      t += `<thead><tr>${firstRow.map((c, i) => cell("th", c, i)).join("")}</tr></thead>`;
     }
     t += "<tbody>";
     for (let i = dataStart; i < tableRows.length; i++) {
       const cells = parseRow(tableRows[i]);
-      t += `<tr>${cells.map((c) => `<td>${parseInlineMarkdown(c, contentPath)}</td>`).join("")}</tr>`;
+      t += `<tr>${cells.map((c, j) => cell("td", c, j)).join("")}</tr>`;
     }
     t += "</tbody></table></div>";
     html.push(t);
@@ -106,6 +277,12 @@ function markdownLinesToHtml(lines = [], contentPath = "") {
 
   const closeCodeIfNeeded = () => {
     if (!inCode) return;
+    const blockRenderers = { perf: renderPerfBlock, showcase: renderShowcaseBlock, carousel: renderCarouselBlock };
+    if (blockRenderers[codeLang]) {
+      html.push(blockRenderers[codeLang](codeLines, contentPath));
+      inCode = false; codeLang = "text"; codeLines = [];
+      return;
+    }
     const escaped = escapeHtml(codeLines.join("\n"));
     const langLabel = codeLang !== "text" ? escapeHtml(codeLang) : "";
     const blockClass = langLabel ? "project-code-block" : "project-code-block no-lang";

@@ -82,7 +82,7 @@ python3 -m http.server 5173 --bind 127.0.0.1
 <a href="mailto:hello@example.com">hello [at] example [dot] com</a>
 ```
 
-하단의 `class="contact-links"`에는 GitHub·이메일·Medium·Google Scholar 링크가 있습니다. `href`가 실제 주소, `title`이 링크 이름입니다. Threads 링크는 현재 `index.html`에서 주석 처리되어 있으므로, `YOUR_THREADS_HANDLE`을 계정 핸들로 바꾼 뒤 주석을 해제하면 표시됩니다. 추가할 때 기존 `<a>...</a>` 하나를 복사해 주소·제목·아이콘을 변경하고, 제거할 때는 해당 `<a>...</a>` 전체를 삭제합니다.
+하단의 `class="contact-links"`에는 GitHub·이메일·Threads·Medium·Google Scholar 링크가 있습니다. `href`가 실제 주소, `title`이 링크 이름입니다. Threads 주소는 `https://www.threads.com/@_dongwookang`입니다. 추가할 때 기존 `<a>...</a>` 하나를 복사해 주소·제목·아이콘을 변경하고, 제거할 때는 해당 `<a>...</a>` 전체를 삭제합니다.
 
 ## 4. 타임라인과 수상·자격증
 
@@ -150,6 +150,7 @@ cv: "assets/pdf/dongwoo-kang-cv.pdf",
 | `slug` | 상세 페이지 주소에 쓰는 고유 이름. 영문 소문자·숫자·하이픈 사용 |
 | `category` | `keti` 또는 `personal` |
 | `year` | Year 필터와 카드에 표시할 연도. 문자열로 작성 |
+| `period` | (선택) 여러 해에 걸친 프로젝트의 기간. 예: `"2024-2025"`. 있으면 카드와 상세 페이지에 `year` 대신 표시되고, Year 필터에서는 기간 안의 모든 연도에 나타남. `year`는 기간 안의 연도로 둠 |
 | `content` | 한국어 Markdown 파일의 저장소 기준 경로 |
 
 카드의 제목·소속·썸네일은 Markdown 상단에서 가져옵니다. **JSON에 제목이나 썸네일을 중복해서 넣지 않습니다.** 썸네일은 `thumbnail:`에 적은 이미지 하나만 카드에 쓰이고, `## Show` 이미지는 상세 페이지 갤러리에만 쓰입니다. `thumbnail:`을 생략하면 `## Show`의 첫 번째 이미지를 원본 그대로 씁니다.
@@ -176,7 +177,7 @@ Links:
 - `author`, `venue`: 작성자·행사 기록용 정보. 현재 상세 화면에서는 별도로 표시하지 않음
 - `Links`: 상세 페이지 상단 링크 버튼. 없으면 `Links:`와 하위 항목을 함께 생략 가능
 - 버튼 추가·삭제: `- 이름: URL` 줄을 추가·삭제. 빈 URL은 버튼을 만들지 않음
-- 카드 연도는 Markdown의 `venue`가 아니라 JSON의 `year`를 사용
+- 카드 연도는 Markdown의 `venue`가 아니라 JSON의 `year`(또는 `period`)를 사용
 
 ## 7. 새 프로젝트 추가하기
 
@@ -330,7 +331,21 @@ y = ax + b
 $$
 ```
 
-영상은 `## Media` 아래에 기존 프로젝트처럼 YouTube의 **공유 → 퍼가기**에서 얻은 `<iframe ...></iframe>` 코드를 넣습니다. 이 사이트는 영상용 iframe을 그대로 표시하므로 직접 확인한 퍼가기 코드를 사용하세요. 수식과 코드 색상은 외부 KaTeX·highlight.js를 사용합니다. 이 파일을 불러오지 못해도 본문과 원본 코드는 유지됩니다.
+영상은 `## Media` 아래에 기존 프로젝트처럼 YouTube의 **공유 → 퍼가기**에서 얻은 `<iframe ...></iframe>` 코드를 넣습니다. 직접 만든 3D 애니메이션도 같은 방식으로 넣습니다. 예를 들어 CSI 프로젝트는 `## Show`에 이미지 대신 `<iframe class="project-md-demo" src="assets/demos/csi-lab.html" title="..."></iframe>`을 넣어, 상단 갤러리 자리에 애니메이션이 나옵니다. `## Show`에 `<iframe>`이 있으면 이미지 슬라이더 대신 그 iframe을 표시하며, 본문 섹션에 넣으면 그 위치에 표시됩니다. `class="project-md-demo"`를 붙이면 로딩 중 배경이 밝게 보이고 휴대폰에서는 4:3 비율로 커집니다. 애니메이션 내용(방 크기, 장치 위치, 사람의 이동 순서)은 `assets/demos/csi-lab.html`의 `ROOM`, `DEVICE_SPOTS`, `STEPS`에서 바꿉니다. three.js는 jsDelivr CDN에서 불러옵니다.
+
+성능 비교 차트(탭으로 전환되는 막대그래프)는 ` ```perf ` 코드 블록으로 씁니다. CSI 프로젝트의 `## 범용에 적합한 성능` 아래 블록을 복사해 고치면 됩니다.
+
+- `tab:` 탭 하나를 시작합니다. 아래 줄들은 다음 `tab:`이 나올 때까지 이 탭에 속합니다.
+- `title:`은 카드 제목, `note:`는 제목 오른쪽의 작은 설명입니다.
+- `bar: 이름 | 값 | 스타일`은 막대 하나입니다. 스타일은 `best`(검정), `average`(파랑), `target`(목표치, 끝에 점선), 생략(회색) 중 하나입니다. 값은 기본적으로 % (100 기준)이며, 탭 안에 `unit:`과 `max:`를 쓰면 바꿀 수 있습니다.
+- `image: 경로 | 대체 텍스트`는 그래프 이미지를 카드 안에 넣습니다.
+- `summary:`는 카드 아래 설명(위에 구분선)이고, `caption:`은 구분선 없는 설명입니다. 둘 다 `**굵게**`를 쓸 수 있습니다.
+- `compare: 처리 전 이미지 | 처리 후 이미지 | 처리 전 이름 | 처리 후 이름`은 밀어서 비교하는 슬라이더입니다. 처음에는 처리 전 이미지가 보이고, 손잡이를 오른쪽으로 밀면 처리 후 이미지로 바뀝니다. 두 이미지는 크기가 같아야 겹쳐 보입니다.
+- `step: 제목 | 설명 | 설명`은 왼쪽에서 오른쪽으로 이어지는 단계 상자 하나입니다. 단계마다 한 줄씩 씁니다.
+
+옆으로 넘기는 큰 카드 줄(동영상·사진·3D 모델)은 ` ```carousel `로 씁니다. CSI 프로젝트의 `## 개요` 아래 블록이 예시입니다. 카드마다 `item: 제목`을 쓰고, 그 아래에 `video: 영상.mp4 | 첫 화면.jpg`, `image: 사진 | 대체 텍스트`, `demo: assets/demos/페이지.html | 제목` 중 하나와 `text: 설명`을 씁니다. 카드가 그림 가장자리를 잘라 낼 때 남길 쪽은 `focus: left center`처럼 정합니다. 영상은 소리 없이 반복 재생되며 카드가 화면에 보일 때만 재생됩니다. 영상은 H.264 mp4로 줄여 넣습니다(예: `ffmpeg -i 원본.mov -t 5 -an -vf "fps=30,scale=1280:-2" -c:v libx264 -pix_fmt yuv420p -crf 26 -movflags +faststart 결과.mp4`는 앞 5초만 잘라 냅니다). ESP32-S3 3D 모델은 `assets/demos/esp32-s3.html`입니다.
+
+큰 그림 아래에 알약 모양 버튼을 두고 눌러서 그림을 바꾸는 블록은 ` ```showcase `로 씁니다. CSI 프로젝트의 `## 다중 수신기의 지연 속도를 하나로 정렬하다.` 아래 블록이 예시입니다. 항목마다 `tab:`(버튼 글자), `image: 경로 | 대체 텍스트`, `caption:`(그림 아래 작은 글), `text:`(버튼 아래 설명, `**굵게**` 가능)를 씁니다. 이 섹션의 두 그림(`csi25-time-sync-arch.svg`, `csi25-timelocked.svg`)은 `python3 tools/make-csi-figures.py`로 다시 만들 수 있으며, 글자나 색은 그 파일에서 바꿉니다. 이 사이트는 영상용 iframe을 그대로 표시하므로 직접 확인한 퍼가기 코드를 사용하세요. 수식과 코드 색상은 외부 KaTeX·highlight.js를 사용합니다. 이 파일을 불러오지 못해도 본문과 원본 코드는 유지됩니다.
 
 중첩 목록·각주 등 Markdown의 모든 기능을 지원하지는 않습니다. 복잡한 문법은 먼저 미리보기에서 확인하세요.
 

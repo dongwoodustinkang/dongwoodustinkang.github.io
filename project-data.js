@@ -72,6 +72,20 @@ async function loadProjectContent(entry) {
   return { ...entry, ...metadata, subtitle: parseSubtitle(body), sections, images, thumbnail, contentPath: path };
 }
 
+// Shown on cards and the detail page: `period` ("2024-2025") when set, otherwise `year`.
+function projectPeriod(project) {
+  return project.period || project.year;
+}
+
+// Every year a project spans, for the Year filter: "2024-2025" → ["2024", "2025"].
+function projectYears(project) {
+  const range = String(project.period || "").match(/^(\d{4})\s*[-–]\s*(\d{4})$/);
+  if (!range) return [project.year].filter(Boolean);
+  const years = [];
+  for (let year = Number(range[1]); year <= Number(range[2]); year += 1) years.push(String(year));
+  return years;
+}
+
 function projectOrganization(project) {
   return /Korea Electronics? Technology Institute/i.test(project.affiliation)
     ? siteText("한국전자기술연구원(KETI)", "Korea Electronics Technology Institute (KETI)")
