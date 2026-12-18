@@ -134,6 +134,11 @@ caption: Scalability · 1, 2 and 4 receivers
 text: Going from one receiver to four, TinyCNN's **accuracy rose from 92.5% to 93.8% while inference stayed under 3 ms**. The Transformer, by contrast, fell to 91.2% and slowed to around 35 ms.
 ```
 
+```quote
+text: We didn't just reach for the biggest, newest model (a Transformer). We measured what really matters on a small edge device (computing cost in FLOPs, memory use, and how badly the model overfits when several sensors feed into it) and chose a lightweight TinyCNN instead. That one call is what let us hit 96.65% (activity) and 93.16% (people counting) in the TTA certified tests while running in real time on an Android CPU.
+by: The team's engineering decision · Slimming down an edge AI model and running it on-device
+```
+
 ## Independently verified results
 Every core algorithm was checked by someone outside the team: through peer review at international conferences, a patent application, and certified test reports from the Telecommunications Technology Association (TTA).
 

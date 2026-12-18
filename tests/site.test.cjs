@@ -103,6 +103,11 @@ test('a carousel fence becomes cards with video, image and demo media', () => {
   assert.ok(html.includes('<strong>Clip.</strong> Some <strong>bold</strong>'));
 });
 
+test('a quote fence becomes a quote card with a caption', () => {
+  const html = context.markdownLinesToHtml(['```quote', 'text: We chose **TinyCNN**.', 'by: Team decision', '```']);
+  assert.ok(html.includes('<figure class="project-md-quote"><blockquote><p>\u201cWe chose <strong>TinyCNN</strong>.\u201d</p></blockquote><figcaption>Team decision</figcaption></figure>'));
+});
+
 test('table separator colons set column alignment', () => {
   const html = context.markdownLinesToHtml(['| A | B | C |', '| --- | ---: | :---: |', '| x | 1 | y |']);
   assert.ok(html.includes('<th>A</th>') && html.includes('<th class="is-right">B</th>') && html.includes('<td class="is-center">y</td>'));

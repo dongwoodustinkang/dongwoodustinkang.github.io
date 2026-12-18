@@ -212,6 +212,25 @@ function renderCarouselBlock(lines = [], contentPath = "") {
     `<button class="media-carousel-btn is-next" type="button" aria-label="${siteText("다음", "Next")}">${chevron("M9.5 6l6 6-6 6")}</button></div></div>`;
 }
 
+// ```quote fence → a gray quote card with a dark bar on the left.
+//   text: the quote (curly quotes are added; may repeat for more paragraphs)
+//   by: small line under the quote
+function renderQuoteBlock(lines = [], contentPath = "") {
+  const texts = [];
+  let by = "";
+  for (const raw of lines) {
+    const match = raw.trim().match(/^(text|by):\s*(.*)$/i);
+    if (!match) continue;
+    if (match[1].toLowerCase() === "by") by = match[2].trim();
+    else texts.push(match[2].trim());
+  }
+  if (!texts.length) return "";
+  const body = texts.map((text, i) =>
+    `<p>${i === 0 ? "\u201c" : ""}${parseInlineMarkdown(text, contentPath)}${i === texts.length - 1 ? "\u201d" : ""}</p>`).join("");
+  return `<figure class="project-md-quote"><blockquote>${body}</blockquote>` +
+    (by ? `<figcaption>${parseInlineMarkdown(by, contentPath)}</figcaption>` : "") + `</figure>`;
+}
+
 function markdownLinesToHtml(lines = [], contentPath = "") {
   const html = [];
   let listTag = "";
@@ -277,7 +296,7 @@ function markdownLinesToHtml(lines = [], contentPath = "") {
 
   const closeCodeIfNeeded = () => {
     if (!inCode) return;
-    const blockRenderers = { perf: renderPerfBlock, showcase: renderShowcaseBlock, carousel: renderCarouselBlock };
+    const blockRenderers = { perf: renderPerfBlock, showcase: renderShowcaseBlock, carousel: renderCarouselBlock, quote: renderQuoteBlock };
     if (blockRenderers[codeLang]) {
       html.push(blockRenderers[codeLang](codeLines, contentPath));
       inCode = false; codeLang = "text"; codeLines = [];
