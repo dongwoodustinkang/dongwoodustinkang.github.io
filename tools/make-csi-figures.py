@@ -8,6 +8,7 @@ writes
     assets/images/csi-project-2025/csi25-timelocked.svg       TimeLocked process, (a) before / (b) after
 
 Both are 1200 px wide and shown at up to 980 px, so the smallest text here (16) stays about 13 px on screen.
+Each also gets a -mobile.svg twin (600 px wide, stacked vertically) that phones show instead.
 Receiver colours are the Okabe–Ito colour-blind-safe palette.
 """
 from pathlib import Path
@@ -201,8 +202,106 @@ def timelocked():
     s.save("csi25-timelocked.svg")
 
 
+# ── Phone layouts ──────────────────────────────────────────────
+# 600 px wide and shown at about 310–360 px, so text here is drawn at 22–30 px to land near 12–15 px.
+
+def time_sync_pipeline_mobile():
+    W, PH, GAP, TOP = 600, 176, 46, 8
+    H = TOP * 2 + 4 * PH + 3 * GAP
+    s = Svg(W, H)
+    steps = [("STEP 1", "MQTT Ingest", ["Drop broken packets"]),
+             ("STEP 2", "Time Alignment", ["9 packets per 0.1 s,", "gaps interpolated"]),
+             ("STEP 3", "CSI Processing", ["Butterworth LPF +", "SVD background removal"]),
+             ("STEP 4", "On-device Inference", ["TinyCNN on Android CPU"])]
+    AX, AW = 372, 210                     # illustration box (x, width)
+    for i, (step, title, lines) in enumerate(steps):
+        y = TOP + i * (PH + GAP)
+        s.add(f'<rect x="4" y="{y}" width="{W-8}" height="{PH}" rx="18" fill="#f8f9fb" stroke="#a3abb5" stroke-width="1.6" stroke-dasharray="7 6"/>')
+        s.text(28, y + 44, step, 20, 700, SUB, extra='letter-spacing="1.5"')
+        s.text(28, y + 82, title, 30, 700)
+        for k, line in enumerate(lines):
+            s.text(28, y + 120 + k * 30, line, 22, 400, SUB)
+        if i < 3:
+            s.arrow(W / 2, y + PH + 6, W / 2, y + PH + GAP - 6, 2.6)
+        cy = y + 30
+        if i in (0, 1):                   # four packet rows
+            for d in range(4):
+                ry = cy + d * 30
+                if i == 1:
+                    for k in range(6):
+                        s.add(f'<line x1="{AX + k*34}" y1="{cy-4}" x2="{AX + k*34}" y2="{cy+118}" stroke="{GRID}" stroke-width="1.2"/>') if d == 0 else None
+                for k in range(5):
+                    if i == 0:
+                        px = AX + [0, 26, 8, 44][d] + k * 30
+                        kind = "error" if (d, k) in {(1, 2), (3, 1)} else "ok"
+                    else:
+                        px = AX + 9 + k * 34
+                        kind = "interp" if (d, k) in {(1, 2), (3, 1)} else "ok"
+                    if px + 18 <= AX + AW:
+                        s.packet(px, ry, d, kind, w=18, h=22)
+        elif i == 2:                      # stacked tensor slices
+            fx, fy, fw, fh = AX + 40, cy + 22, 120, 84
+            for k in range(3, -1, -1):
+                s.add(f'<rect x="{fx + k*10}" y="{fy - k*8}" width="{fw}" height="{fh}" rx="3" fill="{L[k]}" stroke="{C[k]}" stroke-width="1.6"/>')
+            s.text(fx + fw / 2, fy + fh + 26, "180 × 114 × N", 20, 700, INK, "middle")
+        else:                             # three outputs
+            for k, t in enumerate(["Activity", "Count", "Location"]):
+                py = cy + k * 42
+                s.add(f'<rect x="{AX}" y="{py}" width="{AW}" height="34" rx="17" fill="#fff" stroke="{INK}" stroke-width="1.6"/>')
+                s.text(AX + AW / 2, py + 24, t, 20, 700, INK, "middle")
+    s.save("csi25-time-sync-arch-mobile.svg")
+
+
+def timelocked_mobile():
+    W = 600
+    s = Svg(W, 900)
+    starts = [0, 90, 168, 40]
+    X0, XEND, ROWS = 108, 580, 56
+
+    def stream(y, d, start, faded_until=None):
+        x = X0 + start
+        while x + 9 <= XEND:
+            gone = faded_until is not None and x + 9 <= faded_until
+            fill, stroke = ("#fff", "#b9bfc8") if gone else (L[d], C[d])
+            s.add(f'<rect x="{x:.1f}" y="{y}" width="9" height="34" rx="2" fill="{fill}" stroke="{stroke}" stroke-width="1.3"/>')
+            x += 14
+
+    def panel(top, label, title, after):
+        s.text(12, top + 30, f"{label}  {title}", 28, 700)
+        lock = X0 + max(starts)
+        rows = [top + 104 + d * ROWS for d in range(4)]
+        if after:
+            s.add(f'<rect x="{X0-6}" y="{rows[0]-12}" width="{lock - X0 + 6}" height="{ROWS*3 + 58}" rx="6" fill="url(#hatch)"/>')
+            s.text((X0 + lock) / 2, rows[0] - 22, "Pop", 22, 700, SUB, "middle")
+        for d, y in enumerate(rows):
+            s.text(12, y + 26, f"ESP {d}", 24, 700, C[d])
+            stream(y, d, starts[d], faded_until=lock if after else None)
+        bottom = rows[-1] + 50
+        if after:
+            win = lock + 190
+            s.add(f'<rect x="{lock}" y="{rows[0]-10}" width="{win - lock}" height="{ROWS*3 + 54}" rx="8" fill="none" stroke="{INK}" stroke-width="3"/>')
+        s.add(f'<line x1="{lock}" y1="{rows[0]-16}" x2="{lock}" y2="{bottom}" stroke="{ERR}" stroke-width="2.8" stroke-dasharray="8 6"/>')
+        s.add(f'<path d="M{lock-8} {rows[0]-34} v-7 a8 8 0 0 1 16 0 v7" fill="none" stroke="{ERR}" stroke-width="2.6"/>')
+        s.add(f'<rect x="{lock-13}" y="{rows[0]-35}" width="26" height="19" rx="3" fill="{ERR}"/>')
+        s.arrow(X0, bottom, XEND + 10, bottom, 2)
+        s.text(XEND + 10, bottom + 32, "time", 22, 400, SUB, "end")
+        note = "aligned 2 s block → 180 × 114 × 4" if after else "lock = latest start"
+        s.text(X0 if after else lock, bottom + 32, note, 22, 700, INK if after else ERR, "start" if after else "middle")
+        return bottom + 44
+
+    end_a = panel(6, "(a)", "Asynchronous arrival", False)
+    s.arrow(W / 2, end_a + 6, W / 2, end_a + 58, 3)
+    s.text(W / 2 + 22, end_a + 40, "Lock + Pop", 22, 700, INK, "start")
+    end_b = panel(end_a + 70, "(b)", "After TimeLocked", True)
+    s.parts[0] = s.parts[0].replace('viewBox="0 0 600 900"', f'viewBox="0 0 600 {end_b + 8}"').replace('height="900"', f'height="{end_b + 8}"')
+    s.parts[2] = s.parts[2].replace('height="900"', f'height="{end_b + 8}"')
+    s.save("csi25-timelocked-mobile.svg")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     time_sync_pipeline()
     timelocked()
-    print("wrote", OUT / "csi25-time-sync-arch.svg", "and", OUT / "csi25-timelocked.svg")
+    time_sync_pipeline_mobile()
+    timelocked_mobile()
+    print("wrote the desktop and -mobile versions of csi25-time-sync-arch.svg and csi25-timelocked.svg to", OUT)

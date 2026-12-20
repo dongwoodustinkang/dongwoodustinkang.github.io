@@ -26,13 +26,13 @@ video: assets/images/csi-project-2025/csi25-field-demo.mp4 | assets/images/csi-p
 focus: left center
 text: A home hub in a real living space shows a person's position, activity and the number of people in the room, live, using nothing but Wi-Fi.
 
-item: ESP32-S3 receiver
-demo: assets/demos/esp32-s3.html?v=2 | 3D model of the ESP32-S3 receiver board
-text: This is the small board that collects CSI. The chip under the metal shield measures the channel on every sub-carrier of every Wi-Fi packet and sends it on over MQTT.
-
 item: Live inference dashboard
 video: assets/images/csi-project-2025/csi25-dashboard.mp4 | assets/images/csi-project-2025/csi25-dashboard-poster.jpg
 text: A monitoring tool that puts each receiver's CSI heatmap, the predicted position, activity and head count, and the broker connection log all on one screen.
+
+item: ESP32-S3 receiver
+demo: assets/demos/esp32-s3.html?v=2 | 3D model of the ESP32-S3 receiver board
+text: This is the small board that collects CSI. The chip under the metal shield measures the channel on every sub-carrier of every Wi-Fi packet and sends it on over MQTT.
 ```
 
 ## Performance that holds up
@@ -72,6 +72,7 @@ tab: Model size (TinyCNN vs Transformer)
 title: Parameters, memory and FLOPs by model
 note: TinyCNN vs Enhanced CNN vs Transformer
 image: assets/images/csi-project-2025/csi25-model-complexity.png | Bar charts comparing parameter count (K), memory (MB) and FLOPs (M) for TinyCNN, Enhanced CNN and Transformer with 1, 2 and 4 receivers. The Transformer uses about 2,760K parameters and about 10.5 MB of memory; TinyCNN is the smallest on all three.
+mobile: assets/images/csi-project-2025/csi25-model-complexity-mobile.png?v=1
 summary: A modern Transformer was simply too heavy for a small home device: too much memory, too much computation and a real risk of overfitting. Based on these numbers I chose **TinyCNN**, which is far smaller and cheaper to run yet still hit 96.65% on activity recognition while running in real time on an Android CPU.
 ```
 
@@ -108,11 +109,13 @@ My solution, which I call **TimeLocked**, waits for the receiver that started la
 ```showcase
 tab: Time alignment
 image: assets/images/csi-project-2025/csi25-time-sync-arch.svg?v=en | Four stages of CSI time synchronisation: MQTT ingest and error-packet removal, alignment into 0.1-second bins with linear interpolation, Butterworth filtering and background removal on the 180 × 114 × N block, and on-device TinyCNN inference
+mobile: assets/images/csi-project-2025/csi25-time-sync-arch-mobile.svg?v=1
 caption: Inside the CSI time-synchronisation pipeline
 text: Packets arrive over MQTT and broken ones are thrown out. The rest are **lined up at nine packets per 0.1 seconds, with any gaps filled by linear interpolation**. The resulting 180 × 114 × N block is filtered and classified right on the device.
 
 tab: TimeLocked
 image: assets/images/csi-project-2025/csi25-timelocked.svg?v=en | TimeLocked concept: (a) ESP 0–3 start sending at different times; (b) everything is locked to the latest start, the earlier data is dropped, and a two-second aligned block is taken out
+mobile: assets/images/csi-project-2025/csi25-timelocked-mobile.svg?v=1
 caption: How TimeLocked works
 text: When the receivers start at different moments, **TimeLocked locks onto the latest timestamp** and drops (pops) everything before it. What's left is a multi-channel block in which every receiver lines up perfectly.
 ```
@@ -125,11 +128,13 @@ When choosing a model, I found that Transformer-style models were heavy and show
 ```showcase
 tab: TinyCNN vs Transformer
 image: assets/images/csi-project-2025/csi25-tinycnn-vs-transformer.png | Learning curves with four receivers: TinyCNN converges steadily with a small gap between training and validation accuracy, while the Transformer's gap opens up from epoch 25, with training near 99% and validation near 90%
+mobile: assets/images/csi-project-2025/csi25-tinycnn-vs-transformer-mobile.png?v=1
 caption: Generalisation · learning curves with four receivers
 text: The Transformer's training accuracy climbs towards 99%, but validation stalls at around 90%, an **overfitting gap of roughly 9 points**. TinyCNN **converges steadily with a gap of just 1–2 points**.
 
-tab: Accuracy and latency by receiver count
+tab: By receiver count
 image: assets/images/csi-project-2025/csi25-esp-acc-latency.png | Comparison with 1, 2 and 4 receivers: TinyCNN's accuracy rises from 92.5% to 93.8% while inference stays under 3 ms; the Transformer's accuracy drops to 91.2% and inference grows to about 35 ms
+mobile: assets/images/csi-project-2025/csi25-esp-acc-latency-mobile.png?v=1
 caption: Scalability · 1, 2 and 4 receivers
 text: Going from one receiver to four, TinyCNN's **accuracy rose from 92.5% to 93.8% while inference stayed under 3 ms**. The Transformer, by contrast, fell to 91.2% and slowed to around 35 ms.
 ```
@@ -149,3 +154,17 @@ Every core algorithm was checked by someone outside the team: through peer revie
 | Indoor location accuracy (%) | — | — | 99.50 | **99.62** | — |
 | CSI stations streaming live (units) | Target 4 | 1 | 2 | **4** | **4** |
 | **Self-built CSI sequence dataset (total)** | **Target 5,000** | **6,075** | **—** | **—** | **92,160** |
+
+```links
+year: Links
+group: Papers
+item: Robust Wi-Fi Channel State Information-based Localization via Sequence Time Alignment | https://ieeexplore.ieee.org/document/11263593 | IEEE/IEIE ICCE-Asia 2025 · first author
+item: A Study on Fusion Acquisition of Image and CSI Data for Posture Estimation in Indoor Environments | https://ieeexplore.ieee.org/document/10827644 | IEEE ICTC 2024 · first author
+item: Human Activity Recognition in Indoor Environments Using Wi-Fi Signal | | KSII ICONI 2025 · co-author
+group: Patent
+item: Wi-Fi-based occupant detection device and method | | Application 10-2025-0017943 · filed 12 Feb 2025 · KETI
+group: Demo
+item: Field demo video | https://youtu.be/35QwhL_oh_Q | YouTube
+group: Code
+item: thkimKETI/csi-sensing | https://github.com/thkimKETI/csi-sensing | GitHub
+```

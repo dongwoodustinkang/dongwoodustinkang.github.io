@@ -108,9 +108,23 @@ test('a quote fence becomes a quote card with a caption', () => {
   assert.ok(html.includes('<figure class="project-md-quote"><blockquote><p>\u201cWe chose <strong>TinyCNN</strong>.\u201d</p></blockquote><figcaption>Team decision</figcaption></figure>'));
 });
 
+test('mobile lines give phones a narrower figure, and wide tables get column labels', () => {
+  const show = context.markdownLinesToHtml(['```showcase', 'tab: A', 'image: assets/a.svg | Alt', 'mobile: assets/a-mobile.svg', '```']);
+  assert.ok(show.includes('<picture><source media="(max-width: 700px)" srcset="assets/a-mobile.svg" /><img src="assets/a.svg" alt="Alt"'));
+  const table = context.markdownLinesToHtml(['| Name | A | B | C |', '| --- | --- | --- | --- |', '| x | 1 | 2 | 3 |']);
+  assert.ok(table.includes('project-md-table-wrap is-wide') && table.includes('<td data-label="B">2</td>'));
+});
+
+test('a links fence becomes a dark panel of grouped links', () => {
+  const html = context.markdownLinesToHtml(['```links', 'year: 2025', 'group: Papers', 'item: Paper A | https://example.org/a | Venue', 'group: Patent', 'item: Patent B | | 10-1', '```']);
+  assert.ok(html.includes('<span class="links-year">2025</span>') && html.includes('<h3>Papers</h3>'));
+  assert.ok(html.includes('href="https://example.org/a" target="_blank" rel="noreferrer">Paper A'));
+  assert.ok(html.includes('<span class="links-title">Patent B</span><span class="links-note">10-1</span>'));
+});
+
 test('table separator colons set column alignment', () => {
   const html = context.markdownLinesToHtml(['| A | B | C |', '| --- | ---: | :---: |', '| x | 1 | y |']);
-  assert.ok(html.includes('<th>A</th>') && html.includes('<th class="is-right">B</th>') && html.includes('<td class="is-center">y</td>'));
+  assert.ok(html.includes('<th>A</th>') && html.includes('<th class="is-right">B</th>') && html.includes('<td class="is-center" data-label="C">y</td>'));
 });
 
 test('a perf fence becomes a tabbed bar chart instead of a code block', () => {

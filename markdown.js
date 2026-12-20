@@ -52,17 +52,25 @@ function parseInlineMarkdown(raw, contentPath = "") {
 //   title: / note:            panel heading and the small note on its right
 //   bar: Label | 97.78 | best one bar; style is best, average, target or empty. `unit:` (default %) and `max:` (default 100) apply to the panel
 //   image: path | alt text    an image (e.g. a chart from a report) inside the panel
+//   mobile: path              a narrower version of the image above, shown on phones
 //   compare: before | after | before label | after label
 //                             drag-to-compare slider; dragging right wipes the "after" image over the "before" one
 //   step: Title | line | line one box of a left-to-right process diagram (repeat for each step)
 //   caption: text             plain line under the media; summary: text adds a closing line with a divider.
 //                             Both accept **bold** and other inline Markdown
+// An image that phones (≤700px) swap for a narrower `mobile` version, e.g. side-by-side charts stacked.
+function responsiveImageHtml(src, mobile, alt, contentPath) {
+  const img = `<img src="${escapeHtml(resolveContentPath(src, contentPath))}" alt="${escapeHtml(alt || "")}" loading="lazy" />`;
+  if (!mobile) return img;
+  return `<picture><source media="(max-width: 700px)" srcset="${escapeHtml(resolveContentPath(mobile, contentPath))}" />${img}</picture>`;
+}
+
 let perfBlockCount = 0;
 function renderPerfBlock(lines = [], contentPath = "") {
   const panels = [];
   let panel = null;
   for (const raw of lines) {
-    const match = raw.trim().match(/^(tab|title|note|bar|image|compare|step|caption|summary|unit|max):\s*(.*)$/i);
+    const match = raw.trim().match(/^(tab|title|note|bar|image|mobile|compare|step|caption|summary|unit|max):\s*(.*)$/i);
     if (!match) continue;
     const key = match[1].toLowerCase();
     const value = match[2].trim();
@@ -74,6 +82,8 @@ function renderPerfBlock(lines = [], contentPath = "") {
     } else if (key === "image") {
       const [src = "", alt = ""] = value.split("|").map(part => part.trim());
       panel.images.push({ src, alt });
+    } else if (key === "mobile") {
+      if (panel.images.length) panel.images[panel.images.length - 1].mobile = value;
     } else if (key === "compare") {
       const [before = "", after = "", beforeLabel = "", afterLabel = ""] = value.split("|").map(part => part.trim());
       panel.compares.push({ before, after, beforeLabel, afterLabel });
@@ -99,7 +109,7 @@ function renderPerfBlock(lines = [], contentPath = "") {
         `<span class="perf-value">${escapeHtml(bar.amount)}${escapeHtml(p.unit)}</span></li>`;
     }).join("")}</ul>` : "";
     const images = p.images.map(image =>
-      `<figure class="perf-figure"><img src="${escapeHtml(resolveContentPath(image.src, contentPath))}" alt="${escapeHtml(image.alt)}" loading="lazy" /></figure>`
+      `<figure class="perf-figure">${responsiveImageHtml(image.src, image.mobile, image.alt, contentPath)}</figure>`
     ).join("");
     const compares = p.compares.map(pair => {
       const beforeLabel = pair.beforeLabel || siteText("처리 전", "Before");
@@ -131,6 +141,7 @@ function renderPerfBlock(lines = [], contentPath = "") {
 // ```showcase fence → one large figure with a pill toggle under it (wired up by initShowcases in project-detail.js).
 //   tab: Button text     starts an item
 //   image: path | alt    the figure
+//   mobile: path         a narrower version of the figure, shown on phones
 //   caption: text        small line under the figure
 //   text: text           description under the toggle; **bold** and other inline Markdown work
 let showcaseCount = 0;
@@ -138,7 +149,7 @@ function renderShowcaseBlock(lines = [], contentPath = "") {
   const items = [];
   let item = null;
   for (const raw of lines) {
-    const match = raw.trim().match(/^(tab|image|caption|text):\s*(.*)$/i);
+    const match = raw.trim().match(/^(tab|image|mobile|caption|text):\s*(.*)$/i);
     if (!match) continue;
     const key = match[1].toLowerCase();
     const value = match[2].trim();
@@ -153,7 +164,7 @@ function renderShowcaseBlock(lines = [], contentPath = "") {
   const id = `showcase-${++showcaseCount}`;
   const figures = items.map((it, i) =>
     `<figure class="showcase-figure" id="${id}-figure-${i}"${i ? ' aria-hidden="true"' : ""}>` +
-    (it.src ? `<div class="showcase-media"><img src="${escapeHtml(resolveContentPath(it.src, contentPath))}" alt="${escapeHtml(it.alt || "")}" loading="lazy" /></div>` : "") +
+    (it.src ? `<div class="showcase-media">${responsiveImageHtml(it.src, it.mobile, it.alt, contentPath)}</div>` : "") +
     (it.caption ? `<figcaption>${parseInlineMarkdown(it.caption, contentPath)}</figcaption>` : "") +
     `</figure>`).join("");
   const tabs = items.map((it, i) =>
@@ -231,6 +242,40 @@ function renderQuoteBlock(lines = [], contentPath = "") {
     (by ? `<figcaption>${parseInlineMarkdown(by, contentPath)}</figcaption>` : "") + `</figure>`;
 }
 
+// ```links fence → a dark panel of related outputs (papers, patents, demo, code) closing a project page.
+//   year: 2024–2025                 pill at the top
+//   group: 논문                      small gray label; the items below belong to it
+//   item: Title | https://… | note   one entry; the link and note are optional
+function renderLinksBlock(lines = [], contentPath = "") {
+  let year = "";
+  const groups = [];
+  for (const raw of lines) {
+    const match = raw.trim().match(/^(year|group|item):\s*(.*)$/i);
+    if (!match) continue;
+    const key = match[1].toLowerCase();
+    const value = match[2].trim();
+    if (key === "year") year = value;
+    else if (key === "group") groups.push({ label: value, items: [] });
+    else if (groups.length) {
+      const [title = "", url = "", note = ""] = value.split("|").map(part => part.trim());
+      groups[groups.length - 1].items.push({ title, url, note });
+    }
+  }
+  if (!groups.length) return "";
+  const arrow = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5 8.5 3.5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const item = it => {
+    const title = parseInlineMarkdown(it.title, contentPath);
+    const head = it.url
+      ? `<a class="links-title" href="${escapeHtml(it.url)}" target="_blank" rel="noreferrer">${title}${arrow}<span class="visually-hidden"> ${siteText("(새 탭)", "(opens in a new tab)")}</span></a>`
+      : `<span class="links-title">${title}</span>`;
+    return `<li>${head}${it.note ? `<span class="links-note">${parseInlineMarkdown(it.note, contentPath)}</span>` : ""}</li>`;
+  };
+  return `<aside class="project-md-links" aria-label="${siteText("관련 성과와 링크", "Related outputs and links")}"><div class="links-inner">` +
+    (year ? `<span class="links-year">${escapeHtml(year)}</span>` : "") +
+    `<div class="links-grid">${groups.map(g =>
+      `<section class="links-group"><h3>${escapeHtml(g.label)}</h3><ul>${g.items.map(item).join("")}</ul></section>`).join("")}</div></div></aside>`;
+}
+
 function markdownLinesToHtml(lines = [], contentPath = "") {
   const html = [];
   let listTag = "";
@@ -277,10 +322,13 @@ function markdownLinesToHtml(lines = [], contentPath = "") {
     // `---:` right-aligns a column and `:---:` centers it, as in standard Markdown.
     const aligns = hasHeader ? parseRow(tableRows[1]).map((c) =>
       c.endsWith(":") ? (c.startsWith(":") ? "center" : "right") : "") : [];
+    // Each data cell carries its column name, so phones can show a wide table as one card per row.
+    const labels = hasHeader ? firstRow.map((c) => parseInlineMarkdown(c, contentPath).replace(/<[^>]+>/g, "")) : [];
     const cell = (tag, c, i) =>
-      `<${tag}${aligns[i] ? ` class="is-${aligns[i]}"` : ""}>${parseInlineMarkdown(c, contentPath)}</${tag}>`;
+      `<${tag}${aligns[i] ? ` class="is-${aligns[i]}"` : ""}${tag === "td" && labels[i] ? ` data-label="${escapeHtml(labels[i])}"` : ""}>${parseInlineMarkdown(c, contentPath)}</${tag}>`;
 
-    let t = `<div class="project-md-table-wrap"><table class="project-md-table">`;
+    const wide = hasHeader && firstRow.length >= 4;
+    let t = `<div class="project-md-table-wrap${wide ? " is-wide" : ""}"><table class="project-md-table">`;
     if (hasHeader) {
       t += `<thead><tr>${firstRow.map((c, i) => cell("th", c, i)).join("")}</tr></thead>`;
     }
@@ -296,7 +344,7 @@ function markdownLinesToHtml(lines = [], contentPath = "") {
 
   const closeCodeIfNeeded = () => {
     if (!inCode) return;
-    const blockRenderers = { perf: renderPerfBlock, showcase: renderShowcaseBlock, carousel: renderCarouselBlock, quote: renderQuoteBlock };
+    const blockRenderers = { perf: renderPerfBlock, showcase: renderShowcaseBlock, carousel: renderCarouselBlock, quote: renderQuoteBlock, links: renderLinksBlock };
     if (blockRenderers[codeLang]) {
       html.push(blockRenderers[codeLang](codeLines, contentPath));
       inCode = false; codeLang = "text"; codeLines = [];

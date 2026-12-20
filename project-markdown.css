@@ -583,11 +583,7 @@
 }
 .showcase-figure { margin: 0; }
 .showcase-figure img { display: block; width: 100%; height: auto; }
-/* Phones: keep figure text readable by scrolling the figure sideways instead of shrinking it. */
-@media (max-width: 700px) {
-  .showcase-media { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
-  .showcase-media img { width: 680px; max-width: none; }
-}
+.showcase-media picture { display: block; }
 .showcase-figure figcaption {
   margin-top: 18px;
   color: #6e6e73;
@@ -792,4 +788,144 @@
   .project-md-quote { margin: 32px 0; padding: 24px 22px 22px; border-radius: 0 14px 14px 0; }
   .detail-page .project-md-quote blockquote p { font-size: 15.5px; line-height: 1.75; }
   .project-md-quote figcaption { margin-top: 16px; font-size: 12px; }
+}
+
+/* ── Phones: keep every block inside the screen width ──
+   Tab buttons wrap instead of scrolling, toggle buttons share the width, wide tables (4+ columns)
+   turn into one card per row, and figures with a `mobile:` version swap to it (see responsiveImageHtml). */
+.perf-figure picture { display: block; }
+@media (max-width: 700px) {
+  .perf-tabs { flex-wrap: wrap; overflow: visible; }
+  .perf-tab { flex: 0 1 auto; max-width: 100%; white-space: normal; text-align: left; }
+  .perf-chart .perf-compare-frame { max-width: 100%; }
+  .perf-chart .perf-compare-frame img { max-width: 100%; height: auto; }
+
+  .showcase-toggle { width: 100%; }
+  .showcase-tab { flex: 1 1 0; min-width: 0; padding: 9px 10px; white-space: normal; text-align: center; }
+
+  .detail-page .project-md-table-wrap.is-wide { overflow: visible; }
+  .project-md-table-wrap.is-wide table,
+  .project-md-table-wrap.is-wide tbody,
+  .project-md-table-wrap.is-wide tr,
+  .project-md-table-wrap.is-wide td { display: block; width: auto; }
+  .project-md-table-wrap.is-wide thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .detail-page .project-md-table-wrap.is-wide tr {
+    margin-bottom: 12px;
+    padding: 14px 16px 8px;
+    border: 1px solid #e4e4e7;
+    border-radius: 14px;
+    background: #fafafa;
+  }
+  .detail-page .project-md-table-wrap.is-wide td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 7px 0;
+    border: 0;
+    border-top: 1px solid #ececef;
+    white-space: normal;
+    text-align: right;
+  }
+  .detail-page .project-md-table-wrap.is-wide td::before {
+    content: attr(data-label);
+    flex: 1 1 auto;
+    color: #6e6e73;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+  }
+  .detail-page .project-md-table-wrap.is-wide td:first-child {
+    display: block;
+    padding: 0 0 8px;
+    border-top: 0;
+    color: #111;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .detail-page .project-md-table-wrap.is-wide td:first-child::before { content: none; }
+}
+
+/* ── Dark links panel (```links blocks; see renderLinksBlock in markdown.js) ──
+   As wide as the media, with its content lined up on the text column. */
+.project-md-links {
+  margin: 64px 0 0;
+  border-radius: 14px;
+  background: #1f1f1f;
+  color: #f5f5f7;
+}
+.detail-page .project-md-links {
+  width: var(--article-wide);
+  max-width: none;
+  margin-inline: calc((100% - var(--article-wide)) / 2);
+}
+.links-inner {
+  padding: 56px max(28px, (var(--article-wide, 100%) - var(--article-column, 100%)) / 2) 60px;
+}
+.links-year {
+  display: inline-block;
+  padding: 10px 14px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 14%), rgb(255 255 255 / 6%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+}
+.links-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 40px;
+  margin-top: 40px;
+}
+.detail-page .links-group h3 {
+  margin: 0 0 14px;
+  color: #a1a1a6;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.detail-page .links-group ul { margin: 0; padding: 0; list-style: none; }
+.detail-page .links-group li { margin: 0 0 16px; }
+.detail-page .links-group li:last-child { margin-bottom: 0; }
+.detail-page .project-md-links .links-title {
+  color: #f5f5f7;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.project-md-links a.links-title svg {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-left: 5px;
+  vertical-align: 0;
+  color: #a1a1a6;
+  transition: transform 160ms ease, color 160ms ease;
+}
+.detail-page .project-md-links a.links-title:hover { text-decoration: underline; text-underline-offset: 3px; }
+.project-md-links a.links-title:hover svg { color: #fff; transform: translate(1px, -1px); }
+.project-md-links a.links-title:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 3px; border-radius: 4px; }
+.project-md-links .links-note {
+  display: block;
+  margin-top: 4px;
+  color: #8e8e93;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.project-md-links .visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .project-md-links { margin-top: 48px; border-radius: 14px; }
+  .links-inner { padding: 36px 22px 40px; }
+  .links-grid { grid-template-columns: 1fr; gap: 28px; margin-top: 28px; }
+  .detail-page .project-md-links .links-title { font-size: 14.5px; }
 }

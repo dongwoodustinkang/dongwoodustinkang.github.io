@@ -1,5 +1,5 @@
 ---
-title: "카메라 없이 공간을 읽다. 온디바이스 Wi-Fi AI 센싱 시스템 "
+title: "카메라 없이 행동을 감지하다. 온디바이스 Wi-Fi AI 센싱 시스템 "
 author: "Content Convergence Research Center"
 affiliation: Korea Electronics Technology Institute(KETI)
 venue: "2025 Korea Electronics Technology Institute(KETI)"
@@ -24,14 +24,13 @@ video: assets/images/csi-project-2025/csi25-field-demo.mp4 | assets/images/csi-p
 focus: left center
 text: 실제 생활 공간에 둔 홈 허브가 카메라 없이 Wi-Fi 신호만으로 사람의 위치, 행동, 인원수를 읽어 실시간으로 화면에 띄웁니다.
 
-item: ESP32-S3 수신기
-demo: assets/demos/esp32-s3.html?v=2 | ESP32-S3 수신기 3D 모델
-text: CSI를 수집하는 ESP32-S3 보드입니다. 금속 실드 아래의 칩이 Wi-Fi 패킷마다 서브캐리어별 채널 상태 정보를 뽑아 MQTT로 보냅니다.
-
 item: 실시간 추론 대시보드
 video: assets/images/csi-project-2025/csi25-dashboard.mp4 | assets/images/csi-project-2025/csi25-dashboard-poster.jpg
 text: 수신기별 CSI 진폭 히트맵과 위치·행동·인원수 추론 결과, 브로커 연결 로그를 한 화면에서 확인하는 모니터링 프로그램입니다.
 
+item: ESP32-S3 수신기
+demo: assets/demos/esp32-s3.html?v=2 | ESP32-S3 수신기 3D 모델
+text: CSI를 수집하는 ESP32-S3 보드입니다. 금속 실드 아래의 칩이 Wi-Fi 패킷마다 서브캐리어별 채널 상태 정보를 뽑아 MQTT로 보냅니다.
 ```
 
 ## 범용에 적합한 성능
@@ -71,6 +70,7 @@ tab: 모델 복잡도 (TinyCNN vs Transformer)
 title: 모델별 파라미터 수 · 메모리 점유율 · FLOPs 정량 비교
 note: TinyCNN vs Enhanced CNN vs Transformer
 image: assets/images/csi-project-2025/csi25-model-complexity.png | 수신기 1·2·4대에서 TinyCNN, Enhanced CNN, Transformer의 파라미터 수(K), 메모리 크기(MB), FLOPs(M) 비교 막대그래프. Transformer는 약 2,760K 파라미터와 약 10.5MB 메모리를 쓰고, TinyCNN은 세 항목 모두 가장 작습니다.
+mobile: assets/images/csi-project-2025/csi25-model-complexity-mobile.png?v=1
 summary: 최신 Transformer 아키텍처는 엣지 단말에서 메모리 점유율과 연산량이 과도하고 과적합 위험이 높았습니다. 정량 비교를 근거로 **TinyCNN**을 선택해 모델 크기와 FLOPs를 대폭 줄이면서도 안드로이드 CPU 실시간 추론과 활동 감지 정확도 96.65%를 동시에 확보했습니다.
 ``` 
 
@@ -107,11 +107,13 @@ step: 정제 CSI 블록 | 공실·동작 분리 | 단일 76.93%
 ```showcase
 tab: 시간 정렬 알고리즘
 image: assets/images/csi-project-2025/csi25-time-sync-arch.svg?v=en | CSI 시간 동기화 4단계: MQTT 수신·오류 패킷 제거, 0.1초 단위 시간 정렬과 선형 보간, 180×114×N 블록의 Butterworth LPF와 정적 배경 제거, TinyCNN 온디바이스 추론
+mobile: assets/images/csi-project-2025/csi25-time-sync-arch-mobile.svg?v=1
 caption: CSI 시간 동기화 정렬 내부 구조
 text: MQTT로 받은 패킷에서 오류를 걸러낸 뒤 **0.1초마다 패킷 9개로 정렬하고 빈 칸은 선형 보간**으로 채웁니다. 이렇게 만든 180 × 114 × N 블록을 필터링해 단말에서 바로 추론합니다.
 
 tab: TimeLocked 알고리즘
 image: assets/images/csi-project-2025/csi25-timelocked.svg?v=en | TimeLocked 개념도: (a) ESP 0~3의 도착 시점이 서로 다르고, (b) 가장 늦은 시작 시각에 잠근 뒤 그 이전 구간을 버리고 2초 정렬 블록을 꺼냄
+mobile: assets/images/csi-project-2025/csi25-timelocked-mobile.svg?v=1
 caption: TimeLocked Process 개념도
 text: 수신기마다 도착 시점이 다를 때 **가장 늦은 타임스탬프를 기준으로 동기화를 잠그고** 그 이전 구간을 Pop해, 시점이 완전히 일치한 다중 채널 블록을 꺼냅니다.
 ```
@@ -124,11 +126,13 @@ text: 수신기마다 도착 시점이 다를 때 **가장 늦은 타임스탬�
 ```showcase
 tab: TinyCNN vs Transformer
 image: assets/images/csi-project-2025/csi25-tinycnn-vs-transformer.png | 수신기 4대 학습 곡선: TinyCNN은 훈련·검증 정확도 차이가 작게 안정적으로 수렴하고, Transformer는 25 에포크부터 훈련 약 99%와 검증 약 90%로 격차가 벌어짐
+mobile: assets/images/csi-project-2025/csi25-tinycnn-vs-transformer-mobile.png?v=1
 caption: 일반화 성능 비교 · 수신기 4대 학습 곡선
 text: Transformer는 훈련 정확도가 99%에 가까워져도 검증 정확도가 90% 근처에 머물러 **약 9%p의 과적합 격차**가 생겼습니다. TinyCNN은 **격차 1~2%p로 안정적으로 수렴**합니다.
 
 tab: 수신기 개수별 정확도 · 지연시간
 image: assets/images/csi-project-2025/csi25-esp-acc-latency.png | 수신기 1·2·4대별 비교: TinyCNN은 정확도 92.5%에서 93.8%로 오르고 추론 시간 3ms 이하를 유지하며, Transformer는 정확도 91.2%로 떨어지고 추론 시간이 약 35ms로 늘어남
+mobile: assets/images/csi-project-2025/csi25-esp-acc-latency-mobile.png?v=1
 caption: 확장성 검증 · 수신기 1 / 2 / 4대
 text: 수신기를 1대에서 4대로 늘릴 때 TinyCNN은 **정확도가 92.5% → 93.8%로 오르면서 추론 시간 3ms 이하**를 유지했습니다. Transformer는 정확도가 91.2%로 떨어지고 추론 시간이 약 35ms까지 늘었습니다.
 ```
@@ -149,3 +153,17 @@ by: 팀의 공학적 의사결정 · Edge AI 모델 경량화 및 온디바이�
 | 실내 위치 인식 정확도 (%) | — | — | 99.50 | **99.62** | — |
 | CSI 측정 스테이션 실시간 연동 (대) | 목표 4 | 1 | 2 | **4** | **4** |
 | **자체 구축 CSI 시퀀스 데이터셋 (누적)** | **목표 5,000** | **6,075** | **—** | **—** | **92,160** |
+
+```links
+year: 링크
+group: 논문
+item: Robust Wi-Fi Channel State Information-based Localization via Sequence Time Alignment | https://ieeexplore.ieee.org/document/11263593 | IEEE/IEIE ICCE-Asia 2025 · 제1저자
+item: A Study on Fusion Acquisition of Image and CSI Data for Posture Estimation in Indoor Environments | https://ieeexplore.ieee.org/document/10827644 | IEEE ICTC 2024 · 제1저자
+item: Human Activity Recognition in Indoor Environments Using Wi-Fi Signal | | KSII ICONI 2025 · 공저자
+group: 특허
+item: Wi-Fi 기반 재실자 확인 장치 및 방법 | | 출원 10-2025-0017943 · 2025.02.12 · KETI
+group: 데모
+item: 현장 시연 영상 | https://youtu.be/35QwhL_oh_Q | YouTube
+group: 코드
+item: thkimKETI/csi-sensing | https://github.com/thkimKETI/csi-sensing | GitHub
+```
