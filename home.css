@@ -207,11 +207,11 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 3px;
+  border-radius: 14px;
   color: #292929;
-  transition: background 160ms ease;
+  transition: box-shadow 200ms ease;
 }
-.homepage .contact-links a:hover { background: var(--accent-soft); }
+.homepage .contact-links a:hover { box-shadow: 0 8px 20px rgb(0 0 0 / 14%), 0 2px 5px rgb(0 0 0 / 8%); }
 .homepage .contact-links img,
 .homepage .contact-links svg { display: block; width: 30px; height: 30px; }
 

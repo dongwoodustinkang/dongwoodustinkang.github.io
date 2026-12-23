@@ -17,18 +17,20 @@ function initSiteNavigation() {
   const homeHref = isHome ? "#top" : "index.html#top";
   mount.innerHTML = `
     <header class="site-header">
+      <div class="header-blur" aria-hidden="true">${"<i></i>".repeat(5)}</div>
       <div class="header-inner">
         <a id="header-home" class="header-home" href="${homeHref}" aria-label="${siteText('홈으로 이동', 'Go to home')}" title="${siteText('홈으로 이동', 'Go to home')}">
-          <img src="assets/icons/logo.webp" alt="" />
+          <img src="assets/icons/logo.webp?v=20261223-raccoon" alt="" />
         </a>
         <div class="header-actions">
           <div class="language-picker">
             <button id="language-chip" class="language-chip" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu" aria-label="${siteText('언어 선택: 한국어', 'Language: English')}">
-              <span>${siteText('KR', 'EN')}</span>
+              <span class="chip-glass liquid-glass" aria-hidden="true"></span>
+              <span class="chip-label">${siteText('KR', 'EN')}</span>
               <span class="language-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
             </button>
             <div class="language-dropdown">
-              <ul id="language-menu" class="language-menu" role="menu" aria-label="Language">
+              <ul id="language-menu" class="language-menu liquid-glass" role="menu" aria-label="Language">
                 <li role="none"><button type="button" role="menuitemradio" data-language="ko" lang="ko" tabindex="-1"><span class="language-code">KR</span><span class="language-name">한국어</span></button></li>
                 <li role="none"><button type="button" role="menuitemradio" data-language="en" lang="en" tabindex="-1"><span class="language-code">EN</span><span class="language-name">English</span></button></li>
               </ul>
@@ -36,6 +38,7 @@ function initSiteNavigation() {
           </div>
           <div class="nav-pill-slot">
             <div class="nav-pill">
+              <span class="nav-pill-glass liquid-glass" aria-hidden="true"></span>
               <button id="menu-toggle" class="nav-pill-toggle" type="button" aria-label="${siteText('메뉴 열기', 'Open menu')}" aria-expanded="false" aria-controls="site-menu">
                 ${NAV_ICONS.menu}
               </button>
@@ -67,6 +70,10 @@ function initSiteNavigation() {
   document.querySelectorAll("[data-cv-link]").forEach(link => { link.href = SITE_CONFIG.cv; });
   initLanguageButtons();
   initLanguagePicker(mount.querySelector(".language-picker"));
+
+  applyLiquidGlass(mount.querySelector(".nav-pill-glass"), { bezel: 20, shift: 24 });
+  applyLiquidGlass(mount.querySelector(".chip-glass"), { bezel: 20, shift: 24 });
+  applyLiquidGlass(mount.querySelector(".language-menu"), { bezel: 18, shift: 26 });
 
   const pill = mount.querySelector(".nav-pill");
   const toggle = mount.querySelector("#menu-toggle");

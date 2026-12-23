@@ -16,8 +16,45 @@
 /* Slid out of view on scroll down (project detail pages; see initAutoHideHeader in shared.js). */
 .site-header.is-hidden { transform: translateY(calc(-100% - 16px)); }
 .site-header.is-hidden * { pointer-events: none !important; }
+/* Progressive blur behind the header: strongest at the top edge, fading to none.
+   Five stacked layers, each twice as strong as the last and reaching less far down.
+   Keep opacity and masks off .header-blur itself: either would cut off its layers' backdrop. */
+.header-blur {
+  --header-blur-height: 112px;
+  position: absolute;
+  z-index: -1;
+  top: -8px;
+  right: -8px;
+  left: -8px;
+  height: var(--header-blur-height);
+  pointer-events: none;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* The blur reaches lower than the header, so it needs an extra push to leave the screen. */
+.site-header.is-hidden .header-blur { transform: translateY(-40px); }
+.header-blur i {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--from), transparent var(--to));
+  mask-image: linear-gradient(to bottom, #000 var(--from), transparent var(--to));
+}
+.header-blur i:nth-child(1) { --blur: 1px; --from: 55%; --to: 100%; }
+.header-blur i:nth-child(2) { --blur: 2px; --from: 28%; --to: 70%; }
+.header-blur i:nth-child(3) { --blur: 4px; --from: 14%; --to: 50%; }
+.header-blur i:nth-child(4) { --blur: 8px; --from: 4%; --to: 36%; }
+.header-blur i:nth-child(5) { --blur: 16px; --from: 0%; --to: 26%; }
+/* The strongest layers end around the top of the buttons, so their glass has something to bend. */
+/* A light white fade keeps the logo and buttons readable over dark content. */
+.header-blur::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 60%), rgb(255 255 255 / 28%) 45%, rgb(255 255 255 / 0%));
+}
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.header-actions { display: flex; align-items: center; gap: 20px; }
+.header-actions { display: flex; align-items: center; gap: 12px; }
 .header-home {
   display: inline-flex;
   align-items: center;
@@ -26,15 +63,51 @@
   height: 44px;
   overflow: hidden;
   border: 0;
-  border-radius: 3px;
+  border-radius: 50%; /* rounds off the raccoon's shoulders, which the picture cuts flat */
   text-decoration: none;
   pointer-events: auto;
 }
 .header-home img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
+/* Liquid glass, shared by the menu button, the language button and the language menu.
+   --glass-refraction bends the page behind the edges; liquid-glass.js sets it in Chromium only,
+   so other browsers get the stronger frosting in the fallback values. */
+.liquid-glass {
+  --glass-frost: 9px;
+  --glass-tint: 44%;
+  background: rgb(255 255 255 / var(--glass-tint));
+  -webkit-backdrop-filter: blur(var(--glass-frost)) saturate(180%);
+  backdrop-filter: blur(var(--glass-frost)) var(--glass-refraction,) saturate(180%);
+  box-shadow:
+    0 8px 24px rgb(0 0 0 / 12%),
+    0 1px 4px rgb(0 0 0 / 8%),
+    inset 0 0 10px rgb(255 255 255 / 45%),
+    inset 0 -6px 12px -6px rgb(0 0 0 / 10%);
+}
+.liquid-glass[style*="--glass-refraction"] { --glass-frost: 0.8px; --glass-tint: 30%; }
+/* The lit rim: brightest at the top left and bottom right, where light enters and leaves. */
+.liquid-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgb(255 255 255 / 100%) 8%, rgb(255 255 255 / 25%) 38%, rgb(0 0 0 / 7%) 55%, rgb(255 255 255 / 30%) 68%, rgb(255 255 255 / 95%) 94%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass { --glass-tint: 94%; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass { --glass-frost: 20px !important; --glass-tint: 88% !important; }
+}
+
 /* Menu: a round glass button that unfolds downward into a pill of icon links.
    The slot keeps a fixed 48px footprint so the header row never shifts; the pill
-   is positioned over the page, and only its glass layer (.nav-pill::before) grows. */
+   is positioned over the page, and only its glass layer (.nav-pill-glass) grows. */
 .nav-pill-slot { position: relative; width: 48px; height: 48px; }
 .nav-pill {
   position: absolute;
@@ -47,32 +120,19 @@
   pointer-events: none;
 }
 .nav-pill.is-open { pointer-events: auto; }
-.nav-pill::before {
-  content: "";
+.nav-pill-glass {
   position: absolute;
   z-index: -1;
   top: 0;
   left: 0;
   right: 0;
   height: 48px;
-  border: 1px solid rgb(255 255 255 / 60%);
   border-radius: 24px;
-  background:
-    radial-gradient(120% 40px at 30% 0%, rgb(255 255 255 / 50%), rgb(255 255 255 / 0%) 70%),
-    linear-gradient(160deg, rgb(255 255 255 / 72%) 0%, rgb(255 255 255 / 46%) 100%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
-  box-shadow:
-    0 10px 30px rgb(0 0 0 / 12%),
-    0 2px 6px rgb(0 0 0 / 6%),
-    inset 0 1px 0 rgb(255 255 255 / 85%),
-    inset 0 -1px 1px rgb(255 255 255 / 30%);
-  transition: height 440ms cubic-bezier(0.32, 0.72, 0, 1) 40ms;
+  transition: height 440ms cubic-bezier(0.32, 0.72, 0, 1) 40ms, background-color 240ms ease;
 }
-.nav-pill.is-open::before { height: 100%; transition-delay: 0ms; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .nav-pill::before { background: rgb(255 255 255 / 94%); }
-}
+/* Open, it reaches below the header onto sharp content, so it turns milkier to keep the icons readable. */
+.nav-pill.is-open .nav-pill-glass { --glass-tint: 62%; height: 100%; transition-delay: 0ms; }
+.nav-pill.is-open .nav-pill-glass[style*="--glass-refraction"] { --glass-frost: 3px; }
 .nav-pill-toggle {
   display: flex;
   align-items: center;
@@ -152,29 +212,31 @@
 .nav-pill-link:hover .nav-pill-tip,
 .nav-pill-link:focus-visible .nav-pill-tip { opacity: 1; transform: translate(0, -50%); }
 @media (hover: none) { .nav-pill-tip { display: none; } }
-/* KR/EN dropdown: a chip with a chevron that opens a small rounded menu. */
+/* KR/EN dropdown: a glass capsule with a chevron that opens a small rounded menu. */
 .language-picker { position: relative; display: inline-block; pointer-events: auto; }
 .language-chip {
+  position: relative;
+  z-index: 0;
   display: flex;
   align-items: center;
   gap: 2px;
-  height: 44px;
-  padding: 0 6px 0 12px;
+  height: 48px;
+  padding: 0 11px 0 18px;
   border: 0;
-  border-radius: 3px;
-  background: rgb(255 255 255 / 45%);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
+  border-radius: 24px;
+  background: transparent;
   color: #000;
   font: 500 15px/1.2 var(--header-font);
   letter-spacing: -0.02em;
   white-space: nowrap;
   cursor: pointer;
-  transition: opacity 100ms ease;
 }
-.language-chip:hover,
-.language-picker.is-open .language-chip { opacity: 0.6; }
-.language-chevron { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; transition: transform 160ms ease; }
+.chip-glass { position: absolute; z-index: -1; inset: 0; border-radius: inherit; }
+/* Only the label dims: fading the whole button would fade its glass too. */
+.chip-label, .language-chevron { transition: opacity 100ms ease, transform 160ms ease; }
+.language-chip:hover :is(.chip-label, .language-chevron),
+.language-picker.is-open :is(.chip-label, .language-chevron) { opacity: 0.6; }
+.language-chevron { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; }
 .language-chevron svg { width: 16px; height: 16px; }
 .language-picker.is-open .language-chevron { transform: rotate(180deg); }
 /* The fade lives on .language-menu itself: an ancestor with opacity < 1 would cut off its backdrop blur. */
@@ -187,23 +249,16 @@
   transition: visibility 0s linear 200ms;
 }
 .language-picker.is-open .language-dropdown { visibility: visible; transition: visibility 0s linear; }
-/* Liquid glass: translucent white, strong blur and saturation, a bright rim, and a soft specular highlight. */
+/* Text sits on this one, so it is frostier than the buttons. */
+.language-menu.liquid-glass { --glass-frost: 14px; --glass-tint: 58%; }
+.language-menu.liquid-glass[style*="--glass-refraction"] { --glass-frost: 3px; --glass-tint: 56%; }
 .language-menu {
   position: relative;
   min-width: 168px;
   margin: 0;
   padding: 8px;
   list-style: none;
-  border: 1px solid rgb(255 255 255 / 60%);
-  border-radius: 20px;
-  background: linear-gradient(135deg, rgb(255 255 255 / 72%) 0%, rgb(255 255 255 / 46%) 100%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
-  box-shadow:
-    0 12px 32px rgb(0 0 0 / 12%),
-    0 2px 6px rgb(0 0 0 / 6%),
-    inset 0 1px 0 rgb(255 255 255 / 85%),
-    inset 0 -1px 1px rgb(255 255 255 / 30%);
+  border-radius: 24px;
   opacity: 0;
   transform: translateY(-8px) scale(0.97);
   transform-origin: top right;
@@ -219,9 +274,6 @@
 }
 .language-menu li { position: relative; z-index: 1; }
 .language-picker.is-open .language-menu { opacity: 1; transform: none; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .language-menu { background: rgb(255 255 255 / 94%); }
-}
 .language-menu button {
   display: flex;
   align-items: center;
@@ -230,7 +282,7 @@
   height: 40px;
   padding: 0 12px;
   border: 0;
-  border-radius: 13px;
+  border-radius: 16px;
   background: transparent;
   color: #000;
   font: 400 16px/1.2 var(--body-font);
@@ -257,6 +309,7 @@
 .site-header :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 540px) {
   .site-header { padding: 14px; }
+  .header-blur { --header-blur-height: 96px; }
   .language-picker { display: none; }
   .header-actions { gap: 0; }
 }
