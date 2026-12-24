@@ -12,13 +12,7 @@ Links:
 # An AI-Powered Conversational Collaboration Solution for Better Productivity
 
 ## Show
-assets/images/collab-ai-agent-hci-2024/24_02_00.png
-assets/images/collab-ai-agent-hci-2024/24_02_01.png
-assets/images/collab-ai-agent-hci-2024/24_02_02.png
-assets/images/collab-ai-agent-hci-2024/24_02_03.png
-assets/images/collab-ai-agent-hci-2024/24_02_04.png
-assets/images/collab-ai-agent-hci-2024/24_02_05.png
-assets/images/collab-ai-agent-hci-2024/24_02_06.png
+scene: goget
 
 ## Overview
 GoGet is an AI agent-based conversational collaboration solution that addresses information retrieval problems identified through usability testing and user research with 100 planners, developers, and designers. It helps users find materials quickly and accurately using the context they remember, such as dates, teammates, or file types, then suggests the next task to help them stay focused.

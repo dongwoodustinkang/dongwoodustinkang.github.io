@@ -21,6 +21,11 @@ function initProjectToc() {
     label.setAttribute("aria-hidden", "true");
     label.textContent = heading.textContent.trim();
     link.appendChild(label);
+    // The title can be pinned inside a scroll scene, where jumping to it would not reach the page top.
+    if (heading.id === "project-detail-title") link.addEventListener("click", event => {
+      event.preventDefault();
+      window.scrollTo({ top: 0 });
+    });
     toc.appendChild(link);
     return link;
   });

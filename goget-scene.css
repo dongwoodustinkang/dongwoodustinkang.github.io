@@ -1,0 +1,108 @@
+/* GoGet scroll scene (goget-scene.js). Bar and window sizes are in em; the script sets their font-size. */
+.detail-page .project-detail-hero.is-goget { aspect-ratio: auto; overflow: visible; cursor: auto; touch-action: auto; }
+/* Pinned mode: full-bleed from the very top of the page. The margins undo body margin (8px) + main padding. */
+.detail-page .project-gallery.is-scene { width: auto; max-width: none; margin: -113px -48px 0; }
+.detail-page .is-scene .is-goget { height: 380vh; overflow: clip; }
+.goget-stage { position: relative; color: #111; letter-spacing: -0.01em; word-break: keep-all; }
+.is-scene .goget-stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.detail-page .goget-stage > .project-detail-header { position: absolute; z-index: 3; top: 113px; left: 0; right: 0; }
+
+/* Backgrounds run past the stage so a collapsing phone toolbar leaves no gap. */
+.goget-glow, .goget-mesh, .goget-fade { position: absolute; right: 0; bottom: -120px; left: 0; pointer-events: none; }
+.goget-glow {
+  height: calc(34% + 120px);
+  background: linear-gradient(to top, #ffc88f, #ffd9b0 40%, #ffeedd 75%, rgb(255 255 255 / 0%));
+  transform-origin: bottom;
+}
+.goget-mesh {
+  top: 0;
+  background:
+    radial-gradient(60% 75% at 4% 68%, #ffc4aa, rgb(255 196 170 / 0%)),
+    radial-gradient(60% 80% at 100% 85%, #ffecb8, rgb(255 236 184 / 0%)),
+    radial-gradient(60% 60% at 45% 100%, #ffe0c4, rgb(255 224 196 / 0%)),
+    #fffaf6;
+}
+.goget-fade { height: calc(26% + 120px); background: linear-gradient(to top, #fff 120px, rgb(255 255 255 / 0%)); }
+
+.goget-final {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 24px 0;
+}
+.goget-copy { width: min(900px, 100% - 48px); text-align: center; }
+.goget-title { margin: 0 0 12px; font: 600 28px/1.35 var(--header-font); }
+.goget-desc { margin: 0; color: #555; font-size: 17px; line-height: 1.5; text-wrap: balance; }
+
+.goget-window {
+  display: flex;
+  flex: none;
+  height: 48em;
+  overflow: hidden;
+  border-radius: 1.2em;
+  background: rgb(255 255 255 / 72%);
+  box-shadow: 0 2em 5em rgb(214 120 60 / 12%);
+  text-align: left;
+}
+.goget-side { display: flex; flex-direction: column; gap: 1.4em; width: 11.3em; padding: 1.4em 1.3em; border-right: 1px solid rgb(0 0 0 / 5%); }
+.goget-side b { display: flex; align-items: center; gap: 0.6em; margin-bottom: 1.4em; font-size: 0.95em; font-weight: 600; }
+.goget-side i { display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: #111; color: #fff; font-style: normal; }
+.goget-side span { display: flex; align-items: center; gap: 0.6em; font-size: 0.9em; font-weight: 500; }
+.goget-side svg { width: 1.1em; height: 1.1em; color: #444; }
+.goget-main { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; min-width: 0; }
+.goget-top { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 3em; flex: none; padding: 0 3.7em 0 2.5em; border-bottom: 1px solid rgb(0 0 0 / 5%); font-weight: 500; }
+.goget-top span { font-size: 0.95em; }
+.goget-top small { font-size: 0.8em; }
+.goget-hello { margin: 4.8em 0 0.75em; font-size: 1.9em; font-weight: 500; line-height: 1.35; text-align: center; }
+.goget-hello span { color: #666; }
+.goget-slot { flex: none; width: 58em; height: 4.7em; }
+.goget-cards { display: flex; gap: 0.9em; margin-top: 1.5em; }
+.goget-cards span { display: block; width: 15.4em; padding: 1.25em 1.3em; border-radius: 1em; background: #fff; box-shadow: 0 0.1em 0.6em rgb(0 0 0 / 4%); font-size: 0.9em; line-height: 1.55; }
+
+.goget-bar {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  height: 4em;
+  padding: 0 0.75em 0 1em;
+  border: 0.16em solid transparent;
+  border-radius: 2em;
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #ff8a4c, #f3cf7c) border-box;
+  white-space: nowrap;
+  will-change: transform;
+}
+.goget-chip { display: flex; align-items: center; justify-content: center; flex: none; min-width: 6.2em; height: 2.1em; padding: 0 0.7em; border-radius: 1.05em; }
+.goget-chip > span { display: flex; align-items: center; gap: 0.35em; font-size: 0.85em; font-weight: 600; }
+.goget-chip svg { width: 1em; height: 1em; }
+.goget-hint { flex: 1; min-width: 0; overflow: hidden; color: #999; text-overflow: ellipsis; }
+.goget-go { display: grid; place-items: center; flex: none; width: 2.5em; height: 2.5em; border-radius: 50%; background: linear-gradient(#ff8a47, #ffa752); color: #fff; font-weight: 600; }
+
+/* Finished window without pinning (reduced motion, very short screens). */
+.is-static .goget-stage { overflow: hidden; border-radius: 20px; }
+.is-static .goget-final { position: relative; padding: 48px 0; }
+.is-static .goget-glow, .is-static .goget-fade { display: none; }
+
+@media (max-width: 700px) {
+  .detail-page .project-gallery.is-scene { margin: -118px -32px 0; }
+  .detail-page .goget-stage > .project-detail-header { top: 118px; right: 32px; left: 32px; width: auto; max-width: none; }
+  .goget-final { gap: 24px; }
+  .goget-title { margin-bottom: 8px; font-size: 20px; }
+  .goget-desc { font-size: 14px; }
+  .goget-desc br { display: none; }
+}
+/* Phone window: no sidebar, suggestions two by two. */
+.is-phone .goget-window { height: 41em; border-radius: 1.6em; }
+.is-phone .goget-side { display: none; }
+.is-phone .goget-top { height: 4em; padding: 0 1.8em; font-size: 1.1em; }
+.is-phone .goget-hello { margin-top: 2.6em; }
+.is-phone .goget-slot { width: 33em; height: 4.6em; }
+.is-phone .goget-cards { display: grid; grid-template-columns: 1fr 1fr; width: 33em; }
+.is-phone .goget-cards span { width: auto; font-size: 1.1em; }

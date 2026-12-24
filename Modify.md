@@ -260,7 +260,7 @@ assets/images/my-project/result.png
 
 | 제목 | 표시 방식 |
 | --- | --- |
-| `## Show` | 상단 갤러리 이미지 목록. 일반 본문에 표시하지 않음 |
+| `## Show` | 상단 갤러리 이미지 목록. 일반 본문에 표시하지 않음. 이미지 대신 `scene: goget` 한 줄을 넣으면 GoGet 스크롤 애니메이션을 표시(문구·타이밍은 `goget-scene.js`, 모양은 `goget-scene.css`) |
 | `## Overview` | 본문 뒤의 ‘프로젝트 소개’ 문단 |
 | `## Media` | ‘프로젝트 소개’ 뒤에 붙일 영상 등 |
 

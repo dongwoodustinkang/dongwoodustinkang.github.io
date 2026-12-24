@@ -288,9 +288,18 @@ function initCompareSliders() {
   });
 }
 
-// `## Show` holds gallery images, or an <iframe> (a video or an assets/demos animation) shown in their place.
+// `## Show` holds gallery images, or one thing shown in their place: an <iframe> (a video or an
+// assets/demos animation) or `scene: goget`, the scroll animation in goget-scene.js.
 function renderHero(project) {
   const showLines = project.sections.filter(section => section.key === "show").flatMap(section => section.lines);
+  const hasScene = showLines.some(line => /^scene:\s*goget$/.test(line.trim()));
+  heroEl.classList.toggle("is-goget", hasScene);
+  if (hasScene) {
+    buildHeroSlider(heroEl, [], project.title);   // clears any slider controls
+    heroEl.classList.add("is-embed");
+    buildGogetScene(heroEl, sectionEl.querySelector(".project-detail-header"));
+    return;
+  }
   const hasEmbed = showLines.some(line => line.trim().startsWith("<iframe"));
   heroEl.classList.toggle("is-embed", hasEmbed);
   if (!hasEmbed) {
@@ -331,6 +340,7 @@ async function loadProject() {
     console.error(error);
     titleEl.textContent = siteText("프로젝트를 찾을 수 없습니다", "Project not found");
     document.title = titleEl.textContent;
+    sectionEl.prepend(titleEl.parentElement);   // a scene may have moved the title into the gallery
     heroEl.parentElement.hidden = true;
     summaryEl.hidden = false;
     summaryEl.textContent = siteText("프로젝트를 불러오지 못했습니다. 프로젝트 목록에서 다시 선택해 주세요.", "Unable to load this project. Please select it again from the project list.");

@@ -12,13 +12,7 @@ Links:
 # 생산성 향상을 위한 인공지능 기반 대화형 협업 도구 솔루션 제안
 
 ## Show
-assets/images/collab-ai-agent-hci-2024/24_02_00.png
-assets/images/collab-ai-agent-hci-2024/24_02_01.png
-assets/images/collab-ai-agent-hci-2024/24_02_02.png
-assets/images/collab-ai-agent-hci-2024/24_02_03.png
-assets/images/collab-ai-agent-hci-2024/24_02_04.png
-assets/images/collab-ai-agent-hci-2024/24_02_05.png
-assets/images/collab-ai-agent-hci-2024/24_02_06.png
+scene: goget
 
 
 ## 기획 배경
