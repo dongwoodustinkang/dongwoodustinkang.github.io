@@ -116,7 +116,7 @@ python3 -m http.server 5173 --bind 127.0.0.1
 
 ## 5. CV와 공통 메뉴
 
-홈의 CV 버튼과 메뉴의 CV 링크는 `cv.html`을 엽니다. 이 페이지는 `site-config.js`의 `cv`에 적힌 PDF를 읽어 쪽마다 카드로 보여 줍니다. 쪽수 표시도 PDF에 맞춰 자동으로 바뀝니다. 위쪽 오른쪽은 공통 메뉴, 아래쪽 오른쪽 버튼은 페이지 링크 공유입니다.
+홈의 CV 버튼과 메뉴의 CV 링크는 데스크톱에서는 PDF를 새 탭으로 열고, 휴대폰과 태블릿에서는 `cv.html`을 엽니다. `cv.html`은 `site-config.js`의 `cv`에 적힌 PDF를 읽어 쪽마다 카드로 보여 줍니다. 쪽수 표시도 PDF에 맞춰 자동으로 바뀝니다. 위쪽 오른쪽은 공통 메뉴, 아래쪽 오른쪽 버튼은 페이지 링크 공유입니다.
 
 ```js
 cv: "assets/pdf/dongwoo-kang-cv.pdf",

@@ -91,7 +91,9 @@ shareEl.addEventListener("click", async () => {
 });
 
 applyLiquidGlass(shareEl, { bezel: 20, shift: 24 });
-drawPages().catch(error => {
+// A shared link to this page, opened on a desktop, goes straight to the PDF (see opensCvPdf in shared.js).
+if (opensCvPdf) location.replace(SITE_CONFIG.cv);
+else drawPages().catch(error => {
   console.error("CV could not be drawn", error);
   const message = document.createElement("p");
   message.className = "cv-error";

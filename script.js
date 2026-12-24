@@ -120,4 +120,26 @@ function initProfileAR() {
 if (document.readyState === 'complete') initProfileAR();
 else window.addEventListener('load', initProfileAR, { once: true });
 
-document.querySelectorAll('.home-action').forEach(button => applyLiquidGlass(button, { bezel: 20, shift: 24 }));
+// Home buttons sink while pressed. A quick tap still shows the whole press, which :active would cut short.
+function initPressEffect(button) {
+  const minimum = 130; // ms
+  let pressedAt = 0;
+  let timer;
+  const release = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => button.classList.remove('is-pressed'), Math.max(minimum - (performance.now() - pressedAt), 0));
+  };
+  button.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    clearTimeout(timer);
+    pressedAt = performance.now();
+    button.classList.add('is-pressed');
+  });
+  ['pointerup', 'pointercancel', 'pointerleave', 'dragend'].forEach(type => button.addEventListener(type, release));
+  // Coming back with the browser's back button must not show a button still pressed.
+  window.addEventListener('pageshow', () => button.classList.remove('is-pressed'));
+}
+document.querySelectorAll('.home-action').forEach(button => {
+  applyLiquidGlass(button, { bezel: 20, shift: 24 });
+  initPressEffect(button);
+});

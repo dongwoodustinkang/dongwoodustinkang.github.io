@@ -8,6 +8,18 @@ const NAV_ICONS = {
   link: `<svg ${NAV_ICON_ATTRS}><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>`,
 };
 
+// With a mouse (desktop), the CV is the PDF itself in a new tab; phones and tablets get the viewer, cv.html.
+const opensCvPdf = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+function initCvLinks() {
+  if (!opensCvPdf) return;
+  document.querySelectorAll('a[href="cv.html"]').forEach(link => {
+    link.href = SITE_CONFIG.cv;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    link.setAttribute("aria-label", `CV ${siteText('(새 탭)', '(opens in a new tab)')}`);
+  });
+}
+
 // All pages use this header and menu; no duplicated navigation HTML.
 function initSiteNavigation() {
   const mount = document.getElementById("site-navigation");
@@ -168,6 +180,7 @@ function initAutoHideHeader(header) {
 }
 
 initSiteNavigation();
+initCvLinks();
 if (document.body.classList.contains("detail-page")) {
   const header = document.querySelector(".site-header");
   if (header) initAutoHideHeader(header);
