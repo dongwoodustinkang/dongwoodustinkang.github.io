@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 425" width="1360" height="850" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Helvetica Neue', Arial, sans-serif" letter-spacing="-0.2">
+<defs>
+<radialGradient id="a" cx="0.02" cy="0.8" r="0.75"><stop stop-color="#ffbfa3"/><stop offset="1" stop-color="#ffbfa3" stop-opacity="0"/></radialGradient>
+<radialGradient id="b" cx="1" cy="0.95" r="0.8"><stop stop-color="#ffe6a6"/><stop offset="1" stop-color="#ffe6a6" stop-opacity="0"/></radialGradient>
+<linearGradient id="go" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff7f41"/><stop offset="1" stop-color="#ffa752"/></linearGradient>
+<linearGradient id="line"><stop stop-color="#ff8a4c"/><stop offset="1" stop-color="#f3cf7c"/></linearGradient>
+<filter id="s" x="-20%" y="-30%" width="140%" height="180%"><feDropShadow dx="0" dy="5" stdDeviation="9" flood-color="#c8683a" flood-opacity="0.13"/></filter>
+</defs>
+<rect width="680" height="425" fill="#fff7f1"/><rect width="680" height="425" fill="url(#a)"/><rect width="680" height="425" fill="url(#b)"/>
+<g filter="url(#s)"><rect x="196" y="38" width="384" height="52" rx="26" fill="url(#go)" /><circle cx="212" cy="101" r="7" fill="#ff9049"/><circle cx="198" cy="116" r="4" fill="#ff9049"/></g>
+<text x="388" y="70" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">지난주에 하은님과 미팅한 기획안</text>
+<g filter="url(#s)"><rect x="100" y="132" width="480" height="58" rx="29" fill="#fff" stroke='url(#line)' stroke-width='2.5'/></g>
+<circle cx="133" cy="159" r="7.5" fill="none" stroke="#86868b" stroke-width="2.2"/><path d="m138.5 164.5 6 6" stroke="#86868b" stroke-width="2.2" stroke-linecap="round"/>
+<text x="156" y="167" font-size="18" font-weight="600" fill="#1d1d1f" text-anchor="start">기획안</text>
+<circle cx="551" cy="161" r="19" fill="url(#go)"/>
+<text x="551" y="166" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">Go</text>
+<g opacity="1.00"><g filter="url(#s)"><rect x="100" y="208" width="480" height="56" rx="14" fill="#fff" /></g><rect x="116" y="221" width="24" height="30" rx="5" fill="#ffd9c4" /><rect x="121" y="229" width="14" height="2" rx="1" fill="#fff" /><rect x="121" y="235" width="11" height="2" rx="1" fill="#fff" /><rect x="121" y="241" width="8" height="2" rx="1" fill="#fff" /><text x="156" y="242" font-size="15" font-weight="600" fill="#1d1d1f" text-anchor="start">기획안_최종</text><text x="560" y="242" font-size="13" font-weight="500" fill="#86868b" text-anchor="end">문서 · 3개월 전</text></g>
+<g opacity="0.84"><g filter="url(#s)"><rect x="100" y="274" width="480" height="56" rx="14" fill="#fff" /></g><rect x="116" y="287" width="24" height="30" rx="5" fill="#ffe7b8" /><rect x="121" y="295" width="14" height="2" rx="1" fill="#fff" /><rect x="121" y="301" width="11" height="2" rx="1" fill="#fff" /><rect x="121" y="307" width="8" height="2" rx="1" fill="#fff" /><text x="156" y="308" font-size="15" font-weight="600" fill="#1d1d1f" text-anchor="start">기획안_최종_수정</text><text x="560" y="308" font-size="13" font-weight="500" fill="#86868b" text-anchor="end">드라이브 · 2개월 전</text></g>
+<g opacity="0.68"><g filter="url(#s)"><rect x="100" y="340" width="480" height="56" rx="14" fill="#fff" /></g><rect x="116" y="353" width="24" height="30" rx="5" fill="#e4e4ea" /><rect x="121" y="361" width="14" height="2" rx="1" fill="#fff" /><rect x="121" y="367" width="11" height="2" rx="1" fill="#fff" /><rect x="121" y="373" width="8" height="2" rx="1" fill="#fff" /><text x="156" y="374" font-size="15" font-weight="600" fill="#1d1d1f" text-anchor="start">기획안 v2 (복사본)</text><text x="560" y="374" font-size="13" font-weight="500" fill="#86868b" text-anchor="end">메일 첨부 · 5주 전</text></g>
+<g opacity="0.52"><g filter="url(#s)"><rect x="100" y="406" width="480" height="56" rx="14" fill="#fff" /></g><rect x="116" y="419" width="24" height="30" rx="5" fill="#ffd9c4" /><rect x="121" y="427" width="14" height="2" rx="1" fill="#fff" /><rect x="121" y="433" width="11" height="2" rx="1" fill="#fff" /><rect x="121" y="439" width="8" height="2" rx="1" fill="#fff" /><text x="156" y="440" font-size="15" font-weight="600" fill="#1d1d1f" text-anchor="start">신규 기획안 초안</text><text x="560" y="440" font-size="13" font-weight="500" fill="#86868b" text-anchor="end">메신저 · 1개월 전</text></g>
+</svg>

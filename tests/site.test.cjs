@@ -103,6 +103,30 @@ test('a carousel fence becomes cards with video, image and demo media', () => {
   assert.ok(html.includes('<strong>Clip.</strong> Some <strong>bold</strong>'));
 });
 
+test('a stats fence becomes big numbers; a carousel card can be narrow', () => {
+  const html = context.markdownLinesToHtml(['```stats', 'stat: Average | 31 | tools', '```', '```carousel', 'item: Photo', 'size: narrow', 'image: assets/b.jpg', '```']);
+  assert.ok(html.includes('<ul class="project-md-stats"><li><span class="stats-label">Average</span> <strong class="stats-value">31</strong> <span class="stats-label">tools</span></li></ul>'));
+  assert.ok(html.includes('class="media-card is-image is-narrow"'));
+});
+
+test('a survey fence becomes chart cards, a finding and quotes', () => {
+  const html = context.markdownLinesToHtml(['```survey', 'chart: Why | note | bar', 'axis: 0 20 40', 'bar: Share | 30', 'bar: Chat | 10', 'finding: Found', 'title: **40.8%** copied', 'figure: 40.8% | Memo', 'quote: Too many results.', '```']);
+  assert.ok(html.includes('survey-chart is-bar') && html.includes('--size:75%;background:#ff6126') && html.includes('--size:25%;background:#e2e3e8'));
+  assert.ok(html.includes('<p class="survey-title"><strong>40.8%</strong> copied</p>') && html.includes('<strong>40.8%</strong> <span>Memo</span>'));
+  assert.ok(html.includes('\u201cToo many results.\u201d</blockquote>'));
+});
+
+test('a cards fence becomes text, fact and reference cards', () => {
+  const html = context.markdownLinesToHtml(['```cards', 'card: ONE | Title', 'text: Some **bold**', 'card: | Facts', 'fact: TAM | $5.6B', 'link: Paper | https://example.com/a | arXiv', 'link: Post | | AWS', '```']);
+  assert.ok(html.includes('<p class="md-card-label">ONE</p><p class="md-card-title">Title</p><p>Some <strong>bold</strong></p>'));
+  assert.ok(html.includes('<dt>TAM</dt><dd>$5.6B</dd>'));
+  assert.ok(html.includes('<a href="https://example.com/a" target="_blank" rel="noreferrer">Paper</a> <span>arXiv</span>') && html.includes('<li>Post <span>AWS</span></li>'));
+});
+
+test('a demo fence leaves a named box for its script', () => {
+  assert.equal(context.markdownLinesToHtml(['```demo', 'name: goget', '```']), '<div class="project-demo" data-demo="goget"></div>');
+});
+
 test('a quote fence becomes a quote card with a caption', () => {
   const html = context.markdownLinesToHtml(['```quote', 'text: We chose **TinyCNN**.', 'by: Team decision', '```']);
   assert.ok(html.includes('<figure class="project-md-quote"><blockquote><p>\u201cWe chose <strong>TinyCNN</strong>.\u201d</p></blockquote><figcaption>Team decision</figcaption></figure>'));

@@ -41,6 +41,7 @@ function initMath() {
       { left: "$$", right: "$$", display: true },
       { left: "$",  right: "$",  display: false },
     ],
+    ignoredClasses: ["md-cards"],   // dollar amounts there are money, not formulas
     ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
     throwOnError: false,
   };

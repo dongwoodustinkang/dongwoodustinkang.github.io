@@ -184,17 +184,18 @@ function renderShowcaseBlock(lines = [], contentPath = "") {
 //   focus: left           which part stays in view when the card crops the media (CSS object-position)
 //   demo: path | title    an interactive page in an iframe (e.g. assets/demos/esp32-s3.html)
 //   text: description     gray text under the card; inline Markdown works
+//   size: narrow          a card about half as wide, with media of the same height
 function renderCarouselBlock(lines = [], contentPath = "") {
   const items = [];
   let item = null;
   for (const raw of lines) {
-    const match = raw.trim().match(/^(item|video|image|demo|text|focus):\s*(.*)$/i);
+    const match = raw.trim().match(/^(item|video|image|demo|text|focus|size):\s*(.*)$/i);
     if (!match) continue;
     const key = match[1].toLowerCase();
     const value = match[2].trim();
     if (key === "item") { item = { title: value }; items.push(item); continue; }
     if (!item) continue;
-    if (key === "text" || key === "focus") { item[key] = value; continue; }
+    if (key === "text" || key === "focus" || key === "size") { item[key] = value; continue; }
     const [src = "", extra = ""] = value.split("|").map(part => part.trim());
     item.kind = key; item.src = resolveContentPath(src, contentPath); item.extra = extra;
   }
@@ -214,13 +215,103 @@ function renderCarouselBlock(lines = [], contentPath = "") {
       media = `<iframe src="${escapeHtml(it.src)}" title="${escapeHtml(it.extra || it.title)}" loading="lazy"></iframe>`;
     }
     const text = it.text ? ` ${parseInlineMarkdown(it.text, contentPath)}` : "";
-    return `<figure class="media-card is-${it.kind || "empty"}"><div class="media-card-media">${media}</div>` +
+    return `<figure class="media-card is-${it.kind || "empty"}${it.size === "narrow" ? " is-narrow" : ""}"><div class="media-card-media">${media}</div>` +
       `<figcaption><strong>${escapeHtml(it.title)}.</strong>${text}</figcaption></figure>`;
   }).join("");
   const chevron = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   return `<div class="media-carousel"><div class="media-carousel-track" tabindex="0" role="region" aria-label="${siteText("프로젝트 미디어", "Project media")}">${cards}</div>` +
     `<div class="media-carousel-nav"><button class="media-carousel-btn is-prev" type="button" aria-label="${siteText("이전", "Previous")}" disabled>${chevron("M14.5 6 8.5 12l6 6")}</button>` +
     `<button class="media-carousel-btn is-next" type="button" aria-label="${siteText("다음", "Next")}">${chevron("M9.5 6l6 6-6 6")}</button></div></div>`;
+}
+
+// ```stats fence → a row of big numbers, each with a small line above and below.
+//   stat: line above | number | line below
+function renderStatsBlock(lines = [], contentPath = "") {
+  const items = lines.map(raw => raw.trim().match(/^stat:\s*(.*)$/i)).filter(Boolean).map(match => {
+    const [above = "", value = "", below = ""] = match[1].split("|").map(part => parseInlineMarkdown(part.trim(), contentPath));
+    return `<li>${above ? `<span class="stats-label">${above}</span> ` : ""}<strong class="stats-value">${value}</strong>` +
+      `${below ? ` <span class="stats-label">${below}</span>` : ""}</li>`;
+  });
+  return items.length ? `<ul class="project-md-stats">${items.join("")}</ul>` : "";
+}
+
+// ```survey fence → survey results: chart cards, one finding, and quotes from respondents.
+//   chart: title | note | bar      starts a chart card; `bar` runs sideways, `column` stands up
+//   axis: 0 10 20                  its grid lines in %, the last one being the full length
+//   bar: name | value              one bar in %; the last bar is gray
+//   finding: small label           the wide card; `title:`, `text:` and `figure: 40.8% | name` belong to it
+//   quote: words                   one small card each (curly quotes are added)
+function renderSurveyBlock(lines = [], contentPath = "") {
+  const inline = text => parseInlineMarkdown(text, contentPath);
+  const charts = [];
+  const quotes = [];
+  let finding = null;
+  for (const raw of lines) {
+    const match = raw.trim().match(/^(chart|axis|bar|finding|title|text|figure|quote):\s*(.*)$/i);
+    if (!match) continue;
+    const key = match[1].toLowerCase();
+    const parts = match[2].split("|").map(part => part.trim());
+    const chart = charts[charts.length - 1];
+    if (key === "chart") charts.push({ title: parts[0], note: parts[1] || "", kind: parts[2] === "column" ? "column" : "bar", axis: [0, 100], bars: [] });
+    else if (key === "axis" && chart) chart.axis = match[2].trim().split(/\s+/).map(Number);
+    else if (key === "bar" && chart) chart.bars.push({ name: parts[0], value: parseFloat(parts[1]) || 0 });
+    else if (key === "finding") finding = { label: match[2], title: "", text: "", figures: [] };
+    else if (key === "figure" && finding) finding.figures.push(parts);
+    else if ((key === "title" || key === "text") && finding) finding[key] = match[2];
+    else if (key === "quote") quotes.push(match[2]);
+  }
+  const chartCard = chart => {
+    const max = chart.axis[chart.axis.length - 1] || 100;
+    const share = value => `${Math.round(value / max * 10000) / 100}%`;
+    const ticks = chart.axis.map(value => `<i style="--at:${share(value)}"><span>${value}%</span></i>`).join("");
+    const shades = chart.bars.length > 3 ? ["#ff6126", "#ff8250", "#ffb08c"] : ["#ff6126", "#ff9466"];
+    const bars = chart.bars.map((bar, i) => {
+      const shade = i === chart.bars.length - 1 ? "#e2e3e8" : shades[Math.min(i, shades.length - 1)];
+      return `<li><span class="survey-name">${inline(bar.name)}</span><span class="survey-track"><b style="--size:${share(bar.value)};background:${shade}"></b></span>` +
+        `<span class="sr-only">${siteText(`약 ${bar.value}%`, `about ${bar.value}%`)}</span></li>`;
+    }).join("");
+    return `<section class="survey-card survey-chart is-${chart.kind}"><p class="survey-title">${inline(chart.title)}</p>${chart.note ? `<p class="survey-note">${inline(chart.note)}</p>` : ""}` +
+      `<div class="survey-plot"><div class="survey-axis" aria-hidden="true">${ticks}</div><ul>${bars}</ul></div></section>`;
+  };
+  const findingCard = finding ? `<section class="survey-card survey-finding"><div><p class="survey-label">${inline(finding.label)}</p><p class="survey-title">${inline(finding.title)}</p>` +
+    `<p class="survey-text">${inline(finding.text)}</p></div>` +
+    (finding.figures.length ? `<ul class="survey-figures">${finding.figures.map(([value, name = ""]) => `<li><strong>${inline(value)}</strong> <span>${inline(name)}</span></li>`).join("")}</ul>` : "") + "</section>" : "";
+  const quoteCards = quotes.map(quote => `<blockquote class="survey-card">\u201c${inline(quote)}\u201d</blockquote>`).join("");
+  return `<div class="survey">${charts.length ? `<div class="survey-row">${charts.map(chartCard).join("")}</div>` : ""}${findingCard}` +
+    `${quoteCards ? `<div class="survey-row">${quoteCards}</div>` : ""}</div>`;
+}
+
+// ```cards fence → a row of bordered text cards.
+//   card: small label | title    starts a card; leave the label empty for none
+//   text: words                  a paragraph
+//   fact: name | value           a name and value row
+//   link: title | https://… | note   a reference; the address and note are optional
+function renderCardsBlock(lines = [], contentPath = "") {
+  const inline = text => parseInlineMarkdown(text, contentPath);
+  const cards = [];
+  for (const raw of lines) {
+    const match = raw.trim().match(/^(card|text|fact|link):\s*(.*)$/i);
+    if (!match) continue;
+    const key = match[1].toLowerCase();
+    const parts = match[2].split("|").map(part => part.trim());
+    if (key === "card") { cards.push({ label: parts[0], title: parts[1] || "", text: "", facts: "", links: "" }); continue; }
+    const card = cards[cards.length - 1];
+    if (!card) continue;
+    if (key === "text") card.text += `<p>${inline(match[2])}</p>`;
+    else if (key === "fact") card.facts += `<div><dt>${inline(parts[0])}</dt><dd>${inline(parts[1] || "")}</dd></div>`;
+    else {
+      const [title, url = "", note = ""] = parts;
+      card.links += `<li>${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${inline(title)}</a>` : inline(title)}${note ? ` <span>${inline(note)}</span>` : ""}</li>`;
+    }
+  }
+  return cards.length ? `<div class="md-cards">${cards.map(card => `<section class="md-card">${card.label ? `<p class="md-card-label">${inline(card.label)}</p>` : ""}` +
+    `<p class="md-card-title">${inline(card.title)}</p>${card.text}${card.facts ? `<dl>${card.facts}</dl>` : ""}${card.links ? `<ul>${card.links}</ul>` : ""}</section>`).join("")}</div>` : "";
+}
+
+// ```demo fence → an empty box that a page script fills in; `name: goget` is built by goget-demo.js.
+function renderDemoBlock(lines = []) {
+  const name = lines.map(raw => raw.trim().match(/^name:\s*([\w-]+)$/i)).find(Boolean)?.[1];
+  return name ? `<div class="project-demo" data-demo="${name}"></div>` : "";
 }
 
 // ```quote fence → a gray quote card with a dark bar on the left.
@@ -344,7 +435,7 @@ function markdownLinesToHtml(lines = [], contentPath = "") {
 
   const closeCodeIfNeeded = () => {
     if (!inCode) return;
-    const blockRenderers = { perf: renderPerfBlock, showcase: renderShowcaseBlock, carousel: renderCarouselBlock, quote: renderQuoteBlock, links: renderLinksBlock };
+    const blockRenderers = { perf: renderPerfBlock, showcase: renderShowcaseBlock, carousel: renderCarouselBlock, stats: renderStatsBlock, survey: renderSurveyBlock, demo: renderDemoBlock, cards: renderCardsBlock, quote: renderQuoteBlock, links: renderLinksBlock };
     if (blockRenderers[codeLang]) {
       html.push(blockRenderers[codeLang](codeLines, contentPath));
       inCode = false; codeLang = "text"; codeLines = [];

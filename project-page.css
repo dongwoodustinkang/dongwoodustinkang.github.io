@@ -183,11 +183,15 @@
   color: var(--article-ink);
   font-family: var(--header-font);
   font-size: 32px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
   letter-spacing: -0.01em;
   word-break: keep-all;
 }
+/* `## Label | Headline` sections */
+.detail-page .project-detail-row-eyebrow { margin: 0 0 10px; color: #6e6e73; font-size: 18px; font-weight: 600; line-height: 1.4; }
+.detail-page .project-detail-row-label.is-headline { margin-bottom: 32px; font-size: 40px; font-weight: 600; line-height: 1.3; white-space: pre-line; }
+.detail-page .project-detail-row-label.is-headline strong { color: #f2571a; font-weight: inherit; }
 .detail-page .project-detail-row-body,
 .detail-page .project-detail-summary {
   color: var(--article-ink);
@@ -282,6 +286,8 @@
   .detail-page .project-detail-row { margin-top: 48px; }
   .detail-page .project-detail-row-label,
   .detail-page .project-detail-summary h2 { margin-bottom: 20px; font-size: 24px; }
+  .detail-page .project-detail-row-eyebrow { margin-bottom: 8px; font-size: 15px; }
+  .detail-page .project-detail-row-label.is-headline { margin-bottom: 24px; font-size: 28px; }
   .detail-page .project-md-h4 { margin: 48px 0 16px; font-size: 20px; }
   .detail-page .project-detail-row-body,
   .detail-page .project-detail-summary { font-size: 16px; }

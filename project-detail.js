@@ -82,7 +82,17 @@ function renderProjectSections(project) {
     row.className = "project-detail-row";
     const heading = document.createElement("h2");
     heading.className = "project-detail-row-label";
-    heading.textContent = localizedSectionTitle(section.title);
+    // `## Background | Headline` puts a small label above a large headline; `\n` breaks the line and
+    // `**words**` are shown in the accent color.
+    const [label, headline] = section.title.split(" | ").map(part => part.trim());
+    if (headline) {
+      const eyebrow = document.createElement("p");
+      eyebrow.className = "project-detail-row-eyebrow";
+      eyebrow.textContent = localizedSectionTitle(label);
+      row.appendChild(eyebrow);
+      heading.classList.add("is-headline");
+      heading.innerHTML = parseInlineMarkdown(headline, project.contentPath).replace(/\s*\\n\s*/g, "\n");
+    } else heading.textContent = localizedSectionTitle(section.title);
     const body = document.createElement("div");
     body.className = "project-detail-row-body";
     body.innerHTML = markdownLinesToHtml(section.lines, project.contentPath);
@@ -333,6 +343,7 @@ async function loadProject() {
     initShowcases();
     initMediaCarousels();
     initMath();
+    initGogetDemo();   // after initMath, which would read its dollar amounts as formulas
     initProjectToc();
     await whenImageReady(heroEl.querySelector("img"));
     revealPage();
