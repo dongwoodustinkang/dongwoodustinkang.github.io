@@ -1,5 +1,5 @@
 ---
-title: "카메라 없이 행동을 감지하다. 온디바이스 Wi-Fi AI 센싱 시스템 "
+title: "카메라 없이 행동을 감지하다.\n온디바이스 Wi-Fi AI 센싱 시스템"
 author: "Content Convergence Research Center"
 affiliation: Korea Electronics Technology Institute(KETI)
 venue: "2025 Korea Electronics Technology Institute(KETI)"

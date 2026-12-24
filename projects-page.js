@@ -60,7 +60,7 @@ function renderProjects(categoryFilter = "all", yearFilter = "all") {
 
     const title = document.createElement("h2");
     title.className = "projects-tile-name";
-    title.textContent = project.title;
+    title.textContent = project.cardTitle;
 
     const venue = document.createElement("p");
     venue.className = "projects-tile-venue";

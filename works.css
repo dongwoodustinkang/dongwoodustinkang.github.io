@@ -100,6 +100,7 @@
   font-family: var(--header-font);
   font-weight: 500;
   text-align: left;
+  white-space: pre-line; /* shows the line break set in the title */
   word-break: keep-all;
   overflow-wrap: break-word;
 }

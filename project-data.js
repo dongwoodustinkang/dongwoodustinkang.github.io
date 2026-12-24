@@ -58,6 +58,16 @@ function parseSubtitle(markdown) {
   return "";
 }
 
+// `\n` in `title:` breaks the line on the project card; everywhere else the title stays on one line.
+// Hyphenated words such as "Wi-Fi" are kept whole on the card (U+2060 = no break here).
+function titleVariants(title) {
+  const lines = title.split("\\n").map(line => line.trim()).filter(Boolean);
+  return {
+    title: lines.join(" "),
+    cardTitle: lines.join("\n").replace(/(\w)-(?=\w)/g, "$1\u2060-\u2060")
+  };
+}
+
 async function loadProjectContent(entry) {
   const path = localizedContentPath(entry.content);
   const markdown = await fetchText(path);
@@ -69,7 +79,7 @@ async function loadProjectContent(entry) {
   const images = extractAllImageSources(galleryLines, path);
   // Works card image comes from `thumbnail:`; the `## Show` images belong to the detail page only.
   const thumbnail = metadata.thumbnail ? resolveContentPath(metadata.thumbnail, path) : images[0] || "";
-  return { ...entry, ...metadata, subtitle: parseSubtitle(body), sections, images, thumbnail, contentPath: path };
+  return { ...entry, ...metadata, ...titleVariants(metadata.title), subtitle: parseSubtitle(body), sections, images, thumbnail, contentPath: path };
 }
 
 // Shown on cards and the detail page: `period` ("2024-2025") when set, otherwise `year`.

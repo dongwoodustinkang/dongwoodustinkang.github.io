@@ -1,5 +1,5 @@
 ---
-title: "Reading a Room Without Cameras: An On-Device Wi-Fi AI Sensing System"
+title: "Detecting Action Without Camera:\nAn On-Device Wi-Fi AI Sensing System"
 author: "Content Convergence Research Center"
 affiliation: Korea Electronics Technology Institute(KETI)
 venue: "2025 Korea Electronics Technology Institute(KETI)"

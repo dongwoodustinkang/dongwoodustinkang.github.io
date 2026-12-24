@@ -1,5 +1,5 @@
 ---
-title: "An AI Agent-Based Conversational Collaboration Solution"
+title: "Let's Work with AI Agents:\nA Conversational Collaboration Solution"
 author: "Minji Kim, Dongwoo Kang, Ha-Eun Kwon"
 affiliation: CIT HCI College
 venue: "HCI College Conference 2024"

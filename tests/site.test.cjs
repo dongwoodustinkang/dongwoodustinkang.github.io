@@ -173,6 +173,12 @@ test('a line with only <br> adds a spacer; blank lines and <br> in code do not',
   assert.ok(!context.markdownLinesToHtml(['```', '<br>', '```']).includes('project-md-spacer'));
 });
 
+test('\\n in a title breaks the line on the card only', () => {
+  const { title, cardTitle } = context.titleVariants('First line.\\nWi-Fi system ');
+  assert.equal(title, 'First line. Wi-Fi system');
+  assert.equal(cardTitle, 'First line.\nWi\u2060-\u2060Fi system');
+});
+
 test('subtitle is the first Head 1 outside code blocks', () => {
   assert.equal(context.parseSubtitle('```md\n# Code\n```\n## Show\n# First\n# Second'), 'First');
   assert.equal(context.parseSubtitle('## Overview\n#### Not a subtitle'), '');
