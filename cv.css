@@ -1,0 +1,125 @@
+/* CV viewer (cv.html): the PDF pages as white rounded cards on light gray, with a glass page counter and share button.
+   The header (shared.js), its blur and the .liquid-glass look come from site-header.css. */
+.cv-root { --bg: #f2f2f2; }
+.cv-page {
+  --column: 820px;
+  --edge: 18px;
+  margin: 0;
+}
+
+/* The header and the bottom controls line up with the pages. Neither may touch the screen edge:
+   iPhone Safari would then paint the status bar a solid color. */
+.cv-page .site-header, .cv-footer {
+  right: auto;
+  left: calc(50% - min(var(--column), 100% - var(--edge) * 2) / 2);
+  width: min(var(--column), 100% - var(--edge) * 2);
+}
+.cv-page .site-header { padding: 14px 0; }
+.cv-back {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: #111;
+  pointer-events: auto;
+}
+.cv-back svg, .cv-share svg { width: 24px; height: 24px; transition: opacity 100ms ease; }
+.cv-title { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; }
+
+/* Small print passes right behind the title, so the fade is stronger here than on other pages, and gray like the page. */
+.cv-page .header-blur::after {
+  background: linear-gradient(to bottom, rgb(242 242 242 / 88%) calc(var(--above) + 0.5 * var(--reach)), rgb(242 242 242 / 0%));
+}
+
+.cv-pages {
+  display: grid;
+  gap: 13px;
+  width: min(var(--column), 100% - var(--edge) * 2);
+  padding: 90px 0 100px;
+}
+.cv-sheet {
+  overflow: hidden;
+  aspect-ratio: 595 / 842; /* A4 until the PDF gives the real size */
+  border-radius: 32px;
+  background: #fff;
+}
+.cv-sheet canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: cv-appear 300ms ease both;
+}
+@keyframes cv-appear { from { opacity: 0; } }
+.cv-error { margin: 0; padding: 80px 24px; color: var(--text-sub); font-size: 17px; line-height: 1.6; text-align: center; }
+.cv-error a { color: var(--link); }
+
+.cv-footer {
+  position: fixed;
+  z-index: 50;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+/* Small print runs behind the number, so its glass is a little frostier than the buttons'. */
+.cv-count.liquid-glass[style*="--glass-refraction"] { --glass-frost: 2.5px; --glass-tint: 50%; }
+.cv-count {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 76px;
+  height: 48px;
+  margin: 0;
+  padding: 0 20px;
+  border-radius: 24px;
+  color: #000;
+  font: 600 20px/1 var(--header-font);
+  font-variant-numeric: tabular-nums;
+}
+.cv-share {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #111;
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* Only where there is a mouse: a phone would keep the look after a tap. */
+@media (hover: hover) {
+  :is(.cv-back, .cv-share):hover svg { opacity: 0.6; }
+}
+
+.cv-toast {
+  position: fixed;
+  z-index: 51;
+  bottom: 96px;
+  left: 50%;
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgb(17 17 17 / 88%);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 200ms ease, transform 200ms ease;
+  pointer-events: none;
+}
+.cv-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) { .cv-sheet canvas { animation: none; } }
+@media print {
+  #site-navigation, .cv-footer, .cv-toast { display: none; }
+  .cv-pages { width: 100%; padding: 0; }
+}

@@ -4,7 +4,7 @@ const SITE_CONFIG = {
   navigation: [
     { key: "home", label: "Home", href: "index.html#top" },
     { key: "works", label: "Works", href: "projects.html" },
-    { key: "cv", label: "CV" },
+    { key: "cv", label: "CV", href: "cv.html" },
   ],
   categories: [
     { value: "keti", ko: "KETI", en: "KETI" },

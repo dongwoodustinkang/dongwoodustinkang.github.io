@@ -116,13 +116,13 @@ python3 -m http.server 5173 --bind 127.0.0.1
 
 ## 5. CV와 공통 메뉴
 
-`site-config.js`의 `cv` 값이 홈의 CV 버튼과 모든 햄버거 메뉴의 CV 링크에 공통으로 적용됩니다.
+홈의 CV 버튼과 메뉴의 CV 링크는 `cv.html`을 엽니다. 이 페이지는 `site-config.js`의 `cv`에 적힌 PDF를 읽어 쪽마다 카드로 보여 줍니다. 쪽수 표시도 PDF에 맞춰 자동으로 바뀝니다. 위쪽 오른쪽은 공통 메뉴, 아래쪽 오른쪽 버튼은 페이지 링크 공유입니다.
 
 ```js
 cv: "assets/pdf/dongwoo-kang-cv.pdf",
 ```
 
-같은 파일 이름으로 PDF를 교체하면 경로를 바꾸지 않아도 됩니다. 다른 이름으로 저장했다면 `cv`만 수정하세요.
+같은 파일 이름으로 PDF를 교체하면 경로를 바꾸지 않아도 됩니다. 다른 이름으로 저장했다면 `cv`만 수정하세요. 디자인은 `cv.css`, 동작은 `cv-page.js`에 있습니다.
 
 `navigation` 배열이 공통 메뉴입니다. 배열 순서가 표시 순서입니다.
 
@@ -130,7 +130,7 @@ cv: "assets/pdf/dongwoo-kang-cv.pdf",
 { key: "blog", label: "Blog", href: "https://example.com" },
 ```
 
-추가할 때는 배열에 항목을 넣고, 제거할 때는 그 항목을 삭제합니다. `home`, `works`, `cv` 키는 현재 페이지 표시와 CV 연결에 사용되므로 기존 항목의 키는 유지하세요. 새로운 일반 링크는 같은 탭에서 열립니다. 메뉴 디자인은 `site-header.css`, 메뉴 생성·열기·닫기는 `shared.js`에 있습니다. 메뉴는 아이콘으로 표시되며, 항목별 아이콘은 `shared.js`의 `NAV_ICONS`에서 `key` 이름으로 찾습니다. 아이콘이 없는 새 항목은 기본 링크 아이콘으로 표시되고, 마우스를 올리면 `label`이 표시됩니다.
+추가할 때는 배열에 항목을 넣고, 제거할 때는 그 항목을 삭제합니다. `home`, `works`, `cv` 키는 현재 페이지 표시와 아이콘에 사용되므로 기존 항목의 키는 유지하세요. 새로운 일반 링크는 같은 탭에서 열립니다. 메뉴 디자인은 `site-header.css`, 메뉴 생성·열기·닫기는 `shared.js`에 있습니다. 메뉴는 아이콘으로 표시되며, 항목별 아이콘은 `shared.js`의 `NAV_ICONS`에서 `key` 이름으로 찾습니다. 아이콘이 없는 새 항목은 기본 링크 아이콘으로 표시되고, 마우스를 올리면 `label`이 표시됩니다.
 
 ## 6. 기존 프로젝트 수정하기
 
@@ -381,7 +381,7 @@ $$
 --accent-soft: rgb(254 249 145 / 32%);
 ```
 
-`--accent`는 기본 진회색, `--accent-hover`는 강조 버튼 호버 색, `--accent-soft`는 연한 노란 배경입니다. 기본 배경이 `#f4f4f4`인 버튼은 호버 시 `#dbdbdb`, 누르는 동안 `#c3c3c3`으로 표시됩니다. 버튼은 3px 모서리와 진회색 테두리를 사용합니다. 글꼴은 별도 파일을 배포하지 않고 Apple 기기의 시스템 글꼴인 SF Pro(작은 글자는 SF Pro Text, 큰 글자는 SF Pro Display)를 우선 사용하며, 한글은 Apple SD Gothic Neo, 그 외 환경에서는 Noto Sans KR·Helvetica Neue·Arial 순으로 표시됩니다.
+`--accent`는 기본 진회색, `--accent-hover`는 강조 버튼 호버 색, `--accent-soft`는 연한 노란 배경입니다. 홈의 View Work·CV 버튼과 Works의 Year·Projects 필터는 헤더 버튼과 같은 유리 디자인(`site-header.css`의 `.liquid-glass`)을 사용합니다. 마우스를 올리면 그림자가 짙어집니다. 글꼴은 별도 파일을 배포하지 않고 Apple 기기의 시스템 글꼴인 SF Pro(작은 글자는 SF Pro Text, 큰 글자는 SF Pro Display)를 우선 사용하며, 한글은 Apple SD Gothic Neo, 그 외 환경에서는 Noto Sans KR·Helvetica Neue·Arial 순으로 표시됩니다.
 
 ## 10. 수정 후 검사
 
@@ -413,6 +413,7 @@ node --test tests/site.test.cjs
 | `shared.js`          | 공통 헤더 생성과 메뉴 접근성 처리              |
 | `markdown.js`        | 본문을 HTML로 변환, 이미지 경로 처리          |
 | `project-data.js`    | JSON과 번역 Markdown을 읽어 프로젝트 정보 구성 |
+| `cv-page.js`         | CV PDF를 카드로 표시, 쪽수, 공유            |
 | `script.js`          | 홈 자기소개 로딩, 수상·자격증 탭 전환, 사진 AR   |
 | `projects-page.js`   | 카드 목록 생성과 필터                     |
 | `project-detail.js`  | 상세 페이지 제목·링크·본문 조립               |

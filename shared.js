@@ -13,29 +13,39 @@ function initSiteNavigation() {
   const mount = document.getElementById("site-navigation");
   if (!mount) return;
   const isHome = document.body.classList.contains("homepage");
-  const activePage = isHome ? "home" : "works";
+  const isCv = document.body.classList.contains("cv-page");
+  const activePage = isHome ? "home" : isCv ? "cv" : "works";
   const homeHref = isHome ? "#top" : "index.html#top";
+  const logo = `
+    <a id="header-home" class="header-home" href="${homeHref}" aria-label="${siteText('홈으로 이동', 'Go to home')}" title="${siteText('홈으로 이동', 'Go to home')}">
+      <img src="assets/icons/logo.webp?v=20261223-raccoon" alt="" />
+    </a>`;
+  // The CV viewer has a back button and its title in place of the logo and the language button.
+  const cvHeading = `
+    <a id="cv-back" class="cv-back liquid-glass" href="index.html" aria-label="${siteText('뒤로 가기', 'Back')}">
+      <svg ${NAV_ICON_ATTRS}><path d="M15 4.5 7.5 12l7.5 7.5"/></svg>
+    </a>
+    <h1 class="cv-title">CV</h1>`;
+  const languagePicker = `
+    <div class="language-picker">
+      <button id="language-chip" class="language-chip" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu" aria-label="${siteText('언어 선택: 한국어', 'Language: English')}">
+        <span class="chip-glass liquid-glass" aria-hidden="true"></span>
+        <span class="chip-label">${siteText('KR', 'EN')}</span>
+        <span class="language-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+      </button>
+      <div class="language-dropdown">
+        <ul id="language-menu" class="language-menu liquid-glass" role="menu" aria-label="Language">
+          <li role="none"><button type="button" role="menuitemradio" data-language="ko" lang="ko" tabindex="-1"><span class="language-code">KR</span><span class="language-name">한국어</span></button></li>
+          <li role="none"><button type="button" role="menuitemradio" data-language="en" lang="en" tabindex="-1"><span class="language-code">EN</span><span class="language-name">English</span></button></li>
+        </ul>
+      </div>
+    </div>`;
   mount.innerHTML = `
     <header class="site-header">
-      <div class="header-blur" aria-hidden="true">${"<i></i>".repeat(5)}</div>
       <div class="header-inner">
-        <a id="header-home" class="header-home" href="${homeHref}" aria-label="${siteText('홈으로 이동', 'Go to home')}" title="${siteText('홈으로 이동', 'Go to home')}">
-          <img src="assets/icons/logo.webp?v=20261223-raccoon" alt="" />
-        </a>
+        ${isCv ? cvHeading : logo}
         <div class="header-actions">
-          <div class="language-picker">
-            <button id="language-chip" class="language-chip" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu" aria-label="${siteText('언어 선택: 한국어', 'Language: English')}">
-              <span class="chip-glass liquid-glass" aria-hidden="true"></span>
-              <span class="chip-label">${siteText('KR', 'EN')}</span>
-              <span class="language-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
-            </button>
-            <div class="language-dropdown">
-              <ul id="language-menu" class="language-menu liquid-glass" role="menu" aria-label="Language">
-                <li role="none"><button type="button" role="menuitemradio" data-language="ko" lang="ko" tabindex="-1"><span class="language-code">KR</span><span class="language-name">한국어</span></button></li>
-                <li role="none"><button type="button" role="menuitemradio" data-language="en" lang="en" tabindex="-1"><span class="language-code">EN</span><span class="language-name">English</span></button></li>
-              </ul>
-            </div>
-          </div>
+          ${isCv ? "" : languagePicker}
           <div class="nav-pill-slot">
             <div class="nav-pill">
               <span class="nav-pill-glass liquid-glass" aria-hidden="true"></span>
@@ -49,29 +59,25 @@ function initSiteNavigation() {
           </div>
         </div>
       </div>
-    </header>`;
+    </header>
+    <div class="header-blur" aria-hidden="true">${"<i></i>".repeat(5)}</div>`;
   const menu = mount.querySelector(".nav-pill-links");
   SITE_CONFIG.navigation.forEach((item, index) => {
     const link = document.createElement("a");
     link.className = "nav-pill-link";
-    link.href = item.key === "cv" ? SITE_CONFIG.cv : item.href;
+    link.href = item.href;
     link.style.setProperty("--item-index", index);
     link.innerHTML = `${NAV_ICONS[item.key] || NAV_ICONS.link}<span class="nav-pill-tip" aria-hidden="true"></span>`;
     link.querySelector(".nav-pill-tip").textContent = item.label;
     link.setAttribute("aria-label", item.label);
     if (item.key === activePage) link.setAttribute("aria-current", "page");
-    if (item.key === "cv") {
-      link.target = "_blank";
-      link.rel = "noreferrer";
-      link.setAttribute("aria-label", `CV ${siteText('(새 탭)', '(opens in a new tab)')}`);
-    }
     menu.appendChild(link);
   });
-  document.querySelectorAll("[data-cv-link]").forEach(link => { link.href = SITE_CONFIG.cv; });
   initLanguageButtons();
-  initLanguagePicker(mount.querySelector(".language-picker"));
+  if (!isCv) initLanguagePicker(mount.querySelector(".language-picker"));
 
   applyLiquidGlass(mount.querySelector(".nav-pill-glass"), { bezel: 20, shift: 24 });
+  applyLiquidGlass(mount.querySelector(".cv-back"), { bezel: 20, shift: 24 });
   applyLiquidGlass(mount.querySelector(".chip-glass"), { bezel: 20, shift: 24 });
   applyLiquidGlass(mount.querySelector(".language-menu"), { bezel: 18, shift: 26 });
 
@@ -86,7 +92,7 @@ function initSiteNavigation() {
     if (focusToggle) toggle.focus();
   }
   toggle.addEventListener("click", () => setMenuOpen(!pill.classList.contains("is-open")));
-  mount.querySelector("#header-home").addEventListener("click", () => setMenuOpen(false));
+  mount.querySelector("#header-home")?.addEventListener("click", () => setMenuOpen(false));
   nav.addEventListener("click", event => { if (event.target.closest("a")) setMenuOpen(false); });
   document.addEventListener("click", event => {
     if (!pill.contains(event.target)) setMenuOpen(false);

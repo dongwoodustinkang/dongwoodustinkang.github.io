@@ -119,3 +119,5 @@ function initProfileAR() {
 
 if (document.readyState === 'complete') initProfileAR();
 else window.addEventListener('load', initProfileAR, { once: true });
+
+document.querySelectorAll('.home-action').forEach(button => applyLiquidGlass(button, { bezel: 20, shift: 24 }));

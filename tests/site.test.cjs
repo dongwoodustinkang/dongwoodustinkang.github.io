@@ -68,6 +68,14 @@ test('page dependencies and CV exist; HTML IDs are unique', () => {
   localAssetExists(config.cv);
 });
 
+test('the CV viewer has its files, and the menu and Home button open it', () => {
+  const html = read('cv.html');
+  for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) localAssetExists(match[1]);
+  for (const [, id] of read('cv-page.js').matchAll(/getElementById\("([^"]+)"\)/g)) assert.ok((html + read('shared.js')).includes(`id="${id}"`), `Missing #${id}`);
+  assert.equal(config.navigation.find(item => item.key === 'cv').href, 'cv.html');
+  assert.ok(read('index.html').includes('href="cv.html"'));
+});
+
 test('Markdown section parser keeps code-fenced headings inside code', () => {
   const sections = context.parseMarkdownSections('## Example\n```md\n## A code sample\n```\n## Result\nDone');
   assert.equal(sections.length, 2);

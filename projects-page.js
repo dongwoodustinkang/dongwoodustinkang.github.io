@@ -118,4 +118,6 @@ SITE_CONFIG.categories.forEach(category => {
   filterSelect.appendChild(option);
 });
 
+document.querySelectorAll(".projects-filter-wrap").forEach(filter => applyLiquidGlass(filter, { bezel: 18, shift: 22 }));
+
 loadProjects();

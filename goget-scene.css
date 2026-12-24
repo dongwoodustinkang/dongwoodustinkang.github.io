@@ -5,6 +5,19 @@
 .detail-page .is-scene .is-goget { height: 380vh; overflow: clip; }
 .goget-stage { position: relative; color: #111; letter-spacing: -0.01em; word-break: keep-all; }
 .is-scene .goget-stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+/* iPhone and iPad Safari 26+: a sticky stage at the top edge makes Safari paint the status bar a solid color,
+   so there the stage is moved along with the scroll instead (same idea as .header-blur in site-header.css). */
+@supports (-webkit-touch-callout: none) and (animation-timeline: scroll()) {
+  .is-scene .goget-stage {
+    --pinned: calc(380vh - 100svh); /* hero height minus stage height */
+    position: relative;
+    animation: goget-pin linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px var(--pinned);
+  }
+  .is-scene .goget-stage .goget-mesh { top: -130px; } /* reach up behind the clock */
+}
+@keyframes goget-pin { to { transform: translateY(var(--pinned)); } }
 .detail-page .goget-stage > .project-detail-header { position: absolute; z-index: 3; top: 113px; left: 0; right: 0; }
 
 /* Backgrounds run past the stage so a collapsing phone toolbar leaves no gap. */

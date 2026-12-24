@@ -11,12 +11,14 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   pointer-events: none;
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* Slid out of view on scroll down (project detail pages; see initAutoHideHeader in shared.js). */
 /* Leaving is slower and eases in, so the header drifts off instead of snapping away; returning stays quick. */
-.site-header.is-hidden {
-  transform: translateY(calc(-100% - 16px));
+/* Only the logo and buttons move: if the header box itself crossed the top edge, iPhone Safari would
+   paint the status bar a solid color (see .header-blur below). */
+.header-inner > * { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.site-header.is-hidden .header-inner > * {
+  transform: translateY(-116px);
   transition: transform 700ms cubic-bezier(0.45, 0, 0.2, 1);
 }
 .site-header.is-hidden * { pointer-events: none !important; }
@@ -24,42 +26,61 @@
    Five stacked layers, each twice as strong as the last and reaching less far down.
    Keep opacity and masks off .header-blur itself: either would cut off its layers' backdrop. */
 .header-blur {
-  --header-blur-height: 112px;
-  position: absolute;
-  z-index: -1;
-  top: -8px;
-  right: -8px;
-  left: -8px;
-  height: var(--header-blur-height);
+  --reach: 112px; /* how far down the screen the blur goes */
+  --above: 0px;   /* how far it continues above the page, behind the iPhone status bar */
+  position: fixed;
+  z-index: 49;
+  top: calc(-1 * var(--above));
+  left: 0;
+  right: 0;
+  height: calc(var(--above) + var(--reach));
   pointer-events: none;
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: translate 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* The blur reaches lower than the header, so it needs an extra push to leave the screen. */
-.site-header.is-hidden .header-blur {
-  transform: translateY(-40px);
-  transition: transform 700ms cubic-bezier(0.45, 0, 0.2, 1);
+.site-header.is-hidden + .header-blur {
+  translate: 0 calc(-100% - 8px);
+  transition: translate 700ms cubic-bezier(0.45, 0, 0.2, 1);
 }
 .header-blur i {
+  --fade: linear-gradient(to bottom, #000 calc(var(--above) + var(--from) * var(--reach)), transparent calc(var(--above) + var(--to) * var(--reach)));
   position: absolute;
   inset: 0;
   -webkit-backdrop-filter: blur(var(--blur));
   backdrop-filter: blur(var(--blur));
-  -webkit-mask-image: linear-gradient(to bottom, #000 var(--from), transparent var(--to));
-  mask-image: linear-gradient(to bottom, #000 var(--from), transparent var(--to));
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
 }
-.header-blur i:nth-child(1) { --blur: 1px; --from: 55%; --to: 100%; }
-.header-blur i:nth-child(2) { --blur: 2px; --from: 28%; --to: 70%; }
-.header-blur i:nth-child(3) { --blur: 4px; --from: 14%; --to: 50%; }
-.header-blur i:nth-child(4) { --blur: 8px; --from: 4%; --to: 36%; }
-.header-blur i:nth-child(5) { --blur: 16px; --from: 0%; --to: 26%; }
+.header-blur i:nth-child(1) { --blur: 1px; --from: 0.55; --to: 1; }
+.header-blur i:nth-child(2) { --blur: 2px; --from: 0.28; --to: 0.7; }
+.header-blur i:nth-child(3) { --blur: 4px; --from: 0.14; --to: 0.5; }
+.header-blur i:nth-child(4) { --blur: 8px; --from: 0.04; --to: 0.36; }
+.header-blur i:nth-child(5) { --blur: 16px; --from: 0; --to: 0.26; }
 /* The strongest layers end around the top of the buttons, so their glass has something to bend. */
 /* A light white fade keeps the logo and buttons readable over dark content. */
 .header-blur::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgb(255 255 255 / 60%), rgb(255 255 255 / 28%) 45%, rgb(255 255 255 / 0%));
+  background: linear-gradient(to bottom, rgb(255 255 255 / 60%) var(--above), rgb(255 255 255 / 28%) calc(var(--above) + 0.45 * var(--reach)), rgb(255 255 255 / 0%));
 }
+/* iPhone and iPad Safari 26+: a fixed element touching the top edge makes Safari paint the status bar
+   a solid color. So here the blur is part of the page instead and follows the scroll position,
+   which lets it run up behind the clock. (-webkit-touch-callout exists only on iOS.) */
+@supports (-webkit-touch-callout: none) and (animation-timeline: scroll()) {
+  .header-blur {
+    --above: 130px;
+    position: absolute;
+    left: calc(50% - 50vw);
+    right: auto;
+    width: 100vw;
+    animation: header-blur-follow linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 100000px;
+  }
+  /* The page shows behind the clock here, so the hidden logo and buttons must clear that area too. */
+  .site-header.is-hidden .header-inner > * { transform: translateY(-220px); }
+}
+@keyframes header-blur-follow { to { transform: translateY(100000px); } }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .header-actions { display: flex; align-items: center; gap: 12px; }
 .header-home {
@@ -316,7 +337,7 @@
 .site-header :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 540px) {
   .site-header { padding: 14px; }
-  .header-blur { --header-blur-height: 96px; }
+  .header-blur { --reach: 96px; }
   .language-picker { display: none; }
   .header-actions { gap: 0; }
 }
